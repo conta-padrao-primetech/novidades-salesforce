@@ -142,40 +142,12 @@ h1 { font-size: 35px; line-height: 1.06; }
 
 <!-- EDIÇÕES: a mais nova primeiro. Todo dia com novidade entra um bloco novo no começo da lista. -->
 <script type="application/json" id="edicoes">
-[
-  {
-    "data": "2026-12-10",
-    "exemplo": true,
-    "resumo": "Duas melhorias para quem faz cotação e adesão.",
-    "itens": [
-      {
-        "id": "54",
-        "area": "adesao",
-        "tipo": "Novo",
-        "titulo": "Envie frente e verso do documento na adesão",
-        "texto": "A adesão agora aceita mais de um arquivo. Dá para anexar a frente e o verso do documento de identificação.",
-        "antes": "Só dava para anexar um arquivo.",
-        "depois": "Você anexa quantos precisar, um por vez.",
-        "onde": "Adesão, no envio de documentos"
-      },
-      {
-        "id": "6",
-        "area": "cotacao",
-        "tipo": "Novo",
-        "titulo": "Veja o que já vem em cada plano",
-        "texto": "Na escolha do plano, a tela agora mostra os benefícios e serviços inclusos em cada um.",
-        "antes": "A tela mostrava só os adicionais.",
-        "depois": "A tela mostra os inclusos e os adicionais.",
-        "onde": "Cotação, na escolha do plano e na tela de produtos"
-      }
-    ]
-  }
-]
+[]
 </script>
 
 <!-- CONTROLE: itens que já estavam concluídos na última leitura da planilha. Não aparece na página. -->
 <script type="application/json" id="controle">
-{ "ultima_leitura": null, "concluidos": [] }
+{"ultima_leitura": "2026-12-14", "concluidos": ["1", "10", "11", "18", "19", "2", "20", "22", "23", "24", "25", "29", "3", "30", "33", "34", "39", "4", "40", "41", "43", "44", "46", "47", "48", "49", "5", "50", "52", "53", "54", "56", "57", "58", "59", "6", "60", "61", "62", "63", "64", "65", "68", "69", "70", "78", "8", "9", "t0458966edf", "t0767a36d60", "t08667ea17d", "t09484fdb84", "t0ed0b96782", "t0f20ffa2bb", "t10fc85bca5", "t14618fe247", "t14d7ab3c28", "t15d1998587", "t1cfd07b92e", "t25701ff68a", "t34fb8fced5", "t3b679b47ca", "t48ff6ada78", "t4ccdd9998b", "t4dd6c4921f", "t5021f55891", "t51862f2418", "t5596658bb8", "t55a790fa5e", "t5828585666", "t607062b2e1", "t659b6845a3", "t697d9d9e11", "t74ec8ddcf9", "t796dfbfe45", "t796e8838b9", "t79c021888e", "t807d3f2488", "t82d0069299", "t86fa05ea6d", "t8fecd0c1e3", "t9367b6f6bb", "ta0f0a1b794", "ta7962332a0", "ta7f0e74be1", "ta8915a4685", "tac69dba238", "tb5cdb175b0", "tbba6da9b39", "tbbbac0758d", "tbc0fb8ee6d", "tc0f6eb5a7b", "tdd0abaff24", "te1331065b7", "te18ef6fd61", "tec2345ca7f", "tf4023182e7", "tfcb9c6b3aa", "tfe4773a2e6", "tffc7a186dd"]}
 </script>
 
 <!-- Gerador de QR code: qrcode-generator 1.4.4, de Kazuhiko Arase, licença MIT. Não precisa mexer. -->
@@ -186,7 +158,7 @@ h1 { font-size: 35px; line-height: 1.06; }
 <script>
 {
   // endereço público do site: é ele que vai no QR code e no "Copiar link". Trocar quando o site mudar de lugar
-  const SITE_URL = "https://claude.ai/artifact/9ZVoNXcAobVgauz96pUsYp";
+  const SITE_URL = "https://conta-padrao-primetech.github.io/novidades-salesforce/";
 
   // nome, cor e cor escura de cada parte do Salesforce
   const AREAS = {
