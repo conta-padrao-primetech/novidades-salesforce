@@ -2,884 +2,317 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Retrospectiva Tecnologia 2026</title>
-<meta name="claude:search" content="Retrospectiva anual da Tecnologia em 2026 para toda a empresa, contada em stories que avançam sozinhos, no estilo dos resumos de fim de ano dos apps de música. A pessoa toca nas laterais, desliza ou usa as setas para passar por 28 cards com iniciativas, funcionalidades e as principais melhorias de Engenharia de Soluções, Governança de TI, Dados e Operações e Serviços de TI, com o antes e o agora de cada uma, e pode compartilhar o link por QR code. Pôsteres em cores chapadas, números grandes e ilustrações de apps, boletos, contratos e painéis.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="noindex, nofollow">
+<title>Novidades no Salesforce</title>
+<meta name="claude:search" content="Novidades no Salesforce: release notes diário da PrimeTech sobre o Salesforce e a integração com a Prime. Stories em formato de celular: uma abertura com o resumo do dia e um slide por novidade, com antes e depois.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Sofia+Sans+Condensed:wght@600;800;900&family=Space+Grotesk:wght@700&display=swap">
-<script>document.documentElement.classList.add('js')</script>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
 <style>
-/* VOICE occasion: the Technology year told to the whole company as tap-through stories, festive, plain-spoken and exact
-   IDEA a deck of poster cards printed in flat spot inks; every small block drawn is one real delivery
-   PICTURE one big graphic per story: cards spelling 2026, a queue ticket, unit stacks, phones, a payment card, a boleto, contracts, a keypad
-   COLOUR vermilion, ultramarine, deep teal, lemon and rose as full-bleed grounds, ink #141414 and white; the page ground takes the card's tint
-   TYPE Sofia Sans Condensed 800/900 for figures and titles + Instrument Sans for text
-   LAYOUT laptop: one 9:16 card centred between round arrows; phone: the card fills the screen and its sides are tap zones */
-:root{color-scheme:light dark;--bg:light-dark(#ece8e1,#0d0d0e);--ink:light-dark(#141414,#f2efe9);--ver:#ff4a1c;--ult:#2a3be8;--tea:#0b5d63;--lem:#ffe14a;--ros:#ffb3c8;--blk:#141414;--wht:#fff;--dsp:"Sofia Sans Condensed","Arial Narrow","Roboto Condensed",sans-serif;--txt:"Instrument Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-html,body{height:100%}
-body{margin:0;background:color-mix(in oklab,var(--cc,#ff4a1c) 26%,var(--bg));color:var(--ink);font:16px/1.45 var(--txt);overflow:hidden;transition:background-color .6s}
-h1,h2,p,ul,ol,dl{margin:0}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* Mesmo visual do "Novidades na tecnologia" (slides, gradientes, Space Grotesk, IBM Plex Sans, ANTES/DEPOIS).
+   Stories em formato de celular: passa sozinho, toque nas bordas, segurar pausa. Animações leves, só em CSS, e sem música. */
+:root { color-scheme: light; }
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body { margin: 0; background: #F2F3F6; color: #fff; font: 16px/1.45 "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; display: grid; place-items: center; overflow: hidden; }
+h1, h2, p, ul { margin: 0; padding: 0; }
+h1, h2, .marca, .numero { font-family: "Space Grotesk", system-ui, sans-serif; font-weight: 700; letter-spacing: -.015em; }
+button { font: inherit; color: inherit; cursor: pointer; }
+
+/* a "tela de celular": cheia no telefone, moldura no computador */
+.tela { position: relative; width: 100%; height: 100dvh; overflow: hidden; background: #08090C; }
+@media (min-width: 600px) { .tela { width: 420px; height: min(820px, 100dvh - 40px); border-radius: 30px; box-shadow: 0 30px 80px rgba(20,22,40,.28); } }
+
+.cabeca { position: absolute; z-index: 2; top: 0; left: 0; right: 0; padding: 14px 20px 0; pointer-events: none; }
+.barras { display: flex; gap: 5px; }
+.barras i { flex: 1; height: 4px; border-radius: 4px; background: rgba(255,255,255,.32); overflow: hidden; }
+.barras b { display: block; height: 100%; width: 0; background: #fff; border-radius: 4px; }
+.linha { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; }
+.marca { font-size: 18px; }
+.marca span { opacity: .72; }
+.data { font-size: 14px; font-weight: 600; margin-left: auto; }
+.pausa { pointer-events: auto; width: 44px; height: 44px; margin: -8px -8px -8px 6px; border: 0; background: none; display: grid; place-items: center; border-radius: 50%; }
+.pausa svg { width: 20px; height: 20px; }
+
+.slides { position: absolute; inset: 0; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.slide { position: absolute; inset: 0; visibility: hidden; padding: 76px 0 28px; overflow: hidden; background: linear-gradient(150deg, var(--a, #2A2D38), var(--a2, #08090C)); }
+.slide::before { content: ""; position: absolute; inset: -15%; background: radial-gradient(70% 38% at 74% 16%, rgba(255,255,255,.16), transparent 70%); pointer-events: none; }
+.slide.on { visibility: visible; }
+.miolo { position: relative; height: 100%; overflow-y: auto; scrollbar-width: none; padding: 0 22px; display: flex; flex-direction: column; }
+.miolo::-webkit-scrollbar { display: none; }
+.miolo::before, .miolo::after { content: ""; margin: auto; }
+
+.pilulas { display: flex; flex-wrap: wrap; gap: 8px; }
+.pil { border-radius: 99px; padding: 5px 13px; font-size: 13.5px; line-height: 1.3; font-weight: 600; background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.32); }
+.pil.clara { background: #fff; border-color: #fff; color: #16171C; font-weight: 700; }
+
+/* abertura */
+.numero { font-size: 136px; line-height: .9; letter-spacing: -.05em; color: transparent; -webkit-text-stroke: 3px rgba(255,255,255,.88); }
+.conta { font-size: 19px; font-weight: 600; margin: 8px 0 26px; }
+h1 { font-size: 35px; line-height: 1.06; }
+.resumo { font-size: 17px; margin: 10px 0 22px; opacity: .94; }
+.nesta { list-style: none; border-radius: 18px; background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.22); padding: 4px 18px; }
+.nesta li { padding: 12px 0; font-weight: 500; line-height: 1.3; }
+.nesta li + li { border-top: 1px solid rgba(255,255,255,.18); }
+.nesta small { display: block; font-size: 13.5px; font-weight: 400; opacity: .8; margin-bottom: 2px; }
+.exemplo { font-size: 13.5px; opacity: .8; margin-top: 14px; }
+
+/* novidade */
+.nov h2 { font-size: 28px; line-height: 1.12; margin: 16px 0 12px; text-wrap: balance; }
+.nov .texto { font-size: 16.5px; }
+.ad { border-radius: 18px; padding: 14px 18px 16px; margin-top: 12px; }
+.ad span { display: block; font-size: 12.5px; font-weight: 700; letter-spacing: .12em; margin-bottom: 5px; }
+.ad p { font-size: 17px; line-height: 1.35; }
+.antes { margin-top: 22px; background: rgba(0,0,0,.24); border: 1px solid rgba(255,255,255,.26); }
+.depois { background: #fff; color: #16171C; }
+.depois p { font-weight: 600; }
+.onde { margin-top: 18px; font-size: 14.5px; opacity: .92; }
+
+/* outros dias */
+.dias { list-style: none; display: grid; gap: 10px; margin-top: 18px; }
+.dias button { width: 100%; text-align: left; min-height: 56px; padding: 12px 16px; border-radius: 16px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.26); }
+.dias button:hover { background: rgba(255,255,255,.18); }
+.dias b { display: block; }
+.dias span { font-size: 14px; opacity: .86; line-height: 1.3; display: block; }
+
+/* encerramento: tudo centralizado */
+.fim .miolo { align-items: center; text-align: center; }
+.fim .grande { font-size: 50px; line-height: 1; }
+.fim .qr { width: 208px; margin: 24px 0 22px; border-radius: 20px; background: #fff; overflow: hidden; flex: none; }
+.fim .qr svg { display: block; width: 100%; }
+.fim .acoes { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; }
+.fim .acoes button { min-height: 46px; border-radius: 99px; border: 1px solid rgba(255,255,255,.6); background: rgba(0,0,0,.2); font-weight: 600; padding: 0 20px; }
+.fim .acoes .copiar { background: #fff; border-color: #fff; color: #16171C; }
+.fim .link { margin-top: 12px; font-size: 14px; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
+.fim h2 { font-size: 20px; margin-top: 36px; }
+.fim .dias { margin-top: 12px; width: 100%; }
+.fim .dias button { text-align: center; }
+
+/* setas: ao lado da moldura no computador; no celular ficam só para leitor de tela e teclado */
+.seta { position: fixed; top: 50%; width: 1px; height: 1px; opacity: 0; border: 0; padding: 0; overflow: hidden; }
+@media (min-width: 600px) {
+  .seta { width: 48px; height: 48px; margin-top: -24px; opacity: 1; border-radius: 50%; background: #23262F; display: grid; place-items: center; box-shadow: 0 8px 22px rgba(20,22,40,.2); }
+  .seta:disabled { opacity: .25; cursor: default; }
+  .seta svg { width: 22px; height: 22px; }
+  #ant { left: calc(50% - 282px); } #prox { right: calc(50% - 282px); }
+  .seta:focus-visible { outline-color: #4F46E5; }
+}
+:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+@media (max-height: 640px) { .numero { font-size: 100px; } .conta { margin-bottom: 14px; } .nov h2 { font-size: 24px; } }
+
+/* ---------- animações: rodam sempre que o story entra ---------- */
+@keyframes sobe { from { opacity: 0; transform: translateY(20px); } }
+@keyframes surge { 0% { opacity: 0; transform: scale(.82); } 65% { opacity: 1; transform: scale(1.04); } 100% { transform: none; } }
+@keyframes brilho { from { transform: translateX(-110%); } to { transform: translateX(110%); } }
+@keyframes luz { from { transform: translate(6%, -2%); } to { transform: translate(-16%, 9%); } }
+.slide.on::before { animation: luz 14s ease-in-out infinite alternate; }
+.slide.on .miolo > * { animation: sobe .55s cubic-bezier(.2,.7,.3,1) both; }
+.slide.on .miolo > :nth-child(2) { animation-delay: .12s; }
+.slide.on .miolo > :nth-child(3) { animation-delay: .24s; }
+.slide.on .miolo > :nth-child(4) { animation-delay: .36s; }
+.slide.on .miolo > :nth-child(n+5) { animation-delay: .48s; }
+.slide.on .numero { animation: surge .7s ease-out both; transform-origin: left center; }
+.slide.on .nesta li { animation: sobe .5s ease-out both .65s; }
+.slide.on .nesta li:nth-child(2) { animation-delay: .8s; }
+.slide.on .nesta li:nth-child(n+3) { animation-delay: .95s; }
+/* o ANTES chega primeiro; o DEPOIS vem em seguida, com um brilho que passa uma vez */
+.slide.on .miolo > .antes { animation-delay: .5s; }
+.slide.on .miolo > .depois { animation: surge .6s ease-out both 1.5s; }
+.depois { position: relative; overflow: hidden; }
+.depois::after { content: ""; position: absolute; inset: 0; transform: translateX(-110%); background: linear-gradient(100deg, transparent 30%, var(--a), transparent 70%); opacity: .28; pointer-events: none; }
+.slide.on .depois::after { animation: brilho .9s ease-in-out 2s; }
+.slide.on .miolo > .onde { animation-delay: 1.9s; }
+.slide.on .qr { animation: surge .6s ease-out both .2s; }
+.fim button, .seta { transition: transform .15s; }
+.fim button:active, .seta:active { transform: scale(.95); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="car" viewBox="0 0 48 26"><path fill="currentColor" d="M5 18v-3.2c0-1.9 1.2-3.1 3.2-3.6l5.6-5.7C15 4.3 16.4 3.6 18 3.6h11.6c1.6 0 3 .6 4.1 1.8l5 5.6c3 .4 5.3 1.6 5.3 3.9V18z"/><circle cx="14" cy="20" r="4.4" fill="currentColor" stroke="#fff" stroke-width="2"/><circle cx="35" cy="20" r="4.4" fill="currentColor" stroke="#fff" stroke-width="2"/></symbol></svg>
-<style>
-.stage{height:100%;display:flex;align-items:center;justify-content:center;gap:24px;padding:16px}
-.ph{position:relative;flex:none;height:min(100%,920px);aspect-ratio:9/16;max-width:100%;border-radius:22px;overflow:hidden;background:var(--blk);container-type:size;box-shadow:0 0 0 1px color-mix(in oklab,var(--ink) 16%,transparent);--u:min(1cqw,.5625cqh);--f1:calc(30*var(--u));--f2:clamp(25px,calc(8.4*var(--u)),44px);--f3:clamp(14.5px,calc(3.95*var(--u)),16.5px);--f4:clamp(13px,calc(3.3*var(--u)),14px);--pad:max(16px,calc(6*var(--u)))}
-.side{flex:none;width:52px;height:52px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);display:grid;place-items:center;cursor:pointer;transition:transform .2s}
-.side:hover{transform:scale(1.07)}
-.side:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
-@media (max-width:759px){.side{display:none}}
-@media (max-width:560px){.stage{padding:0}.ph{height:100%;width:100%;aspect-ratio:auto;border-radius:0;box-shadow:none}}
-.tr{position:absolute;inset:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer}
-.tr::-webkit-scrollbar{display:none}
-.cd{flex:0 0 100%;height:100%;scroll-snap-align:start;scroll-snap-stop:always;position:relative;overflow:hidden;display:flex;flex-direction:column;gap:calc(3.2*var(--u));padding:74px var(--pad) var(--pad);background:var(--g);color:var(--t)}
-.gv{--g:var(--ver);--t:var(--blk)}
-.gu{--g:var(--ult);--t:var(--wht)}
-.ge{--g:var(--tea);--t:var(--wht)}
-.gl{--g:var(--lem);--t:var(--blk)}
-.gr{--g:var(--ros);--t:var(--blk)}
-.gk{--g:var(--blk);--t:var(--wht)}
-.gw{--g:var(--wht);--t:var(--blk)}
-.cd h1,.cd h2{font:800 var(--f2)/1.02 var(--dsp);letter-spacing:-.01em;text-wrap:balance}
-.cd p,.cd li{font-size:var(--f3);line-height:1.36;text-wrap:pretty}
-.cd .sm{font-size:var(--f4);line-height:1.35}
-.hero{display:block;font:900 var(--f1)/.8 var(--dsp);letter-spacing:-.01em}
-[data-n]{font-variant-numeric:tabular-nums}
-.duo{display:grid;grid-template-columns:auto minmax(0,1fr);gap:calc(3.4*var(--u));align-items:end}
-.fig{flex:1 1 0;min-height:0;position:relative}
-.ls{list-style:none;padding:0;display:grid;gap:calc(1.8*var(--u))}
-.ls li{position:relative;padding-left:22px}
-.ls li::before{content:"";position:absolute;left:1px;top:.3em;width:10px;height:13px;border-radius:2px;background:currentColor}
-.key{display:flex;flex-wrap:wrap;gap:6px 16px}
-.key span{display:inline-flex;align-items:center;gap:7px}
-.key i{flex:none;width:12px;height:12px;border-radius:3px;background:var(--c);box-shadow:inset 0 0 0 1.5px var(--o,transparent)}
-.ab{display:grid;gap:calc(1.8*var(--u))}
-.ab>div{display:grid;grid-template-columns:calc(13*var(--u)) minmax(0,1fr);gap:calc(2.6*var(--u));border-top:1.5px solid currentColor;padding-top:calc(1.5*var(--u))}
-.ab dt{font:800 var(--f3)/1.36 var(--dsp)}
-.ab dd{margin:0;font-size:var(--f3);line-height:1.36}
-.pf,.df{display:grid;place-items:center;container-type:size}
-.phone{height:96cqh;max-width:72cqw;aspect-ratio:9/18.5;padding:1.8cqh;border-radius:6.4cqh;background:var(--blk);box-shadow:9px 11px 0 rgba(0,0,0,.2);transform:rotate(-4deg);transition:transform .8s cubic-bezier(.2,.9,.25,1.1),opacity .4s}
-.scr{height:100%;display:flex;flex-direction:column;gap:2.6cqh;padding:5.4cqh 3.6cqh 3.6cqh;border-radius:4.8cqh;background:var(--wht);color:var(--blk);font:600 max(12px,3.8cqh)/1.2 var(--txt);overflow:hidden}
-.doc{width:min(80cqw,76cqh);display:flex;flex-direction:column;gap:3cqh;padding:5.4cqh;border-radius:2.6cqh;background:var(--wht);color:var(--blk);box-shadow:inset 0 0 0 1.5px rgba(20,20,20,.12),9px 11px 0 rgba(20,20,20,.18);transform:rotate(-3deg);font:600 max(12px,3.9cqh)/1.25 var(--txt);transition:transform .8s cubic-bezier(.2,.9,.25,1.1),opacity .4s}
-.scr .pt,.doc .pt{font:800 max(15px,5.6cqh)/1.05 var(--dsp)}
-.ln{display:block;flex:none;height:2.2cqh;width:var(--w,100%);border-radius:99px;background:#e2e4ea}
-.js .cd:not(.on) .phone,.js .cd:not(.on) .doc{opacity:0;transform:translateY(16%) rotate(5deg)}
-.rv{transition:opacity .5s ease,transform .7s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--d,0)*1ms)}
-.js .cd:not(.on) .rv{opacity:0;transform:translateY(22px)}
-.un{display:block;transition:transform .55s cubic-bezier(.3,1.3,.5,1),opacity .25s;transition-delay:calc(var(--i,0)*var(--st,10ms))}
-.hud{position:absolute;inset:0 0 auto;z-index:2;padding:10px 8px 0 14px;color:var(--blk);pointer-events:none;transition:color .3s}
-.ph[data-tone=dark] .hud{color:var(--wht)}
-.bars{display:flex;gap:3px;margin-right:6px}
-.bars span{flex:1;height:3px;border-radius:2px;background:color-mix(in oklab,currentColor 30%,transparent);overflow:hidden}
-.bars b{display:block;height:100%;background:currentColor;transform-origin:0 50%;transform:scaleX(var(--p,0))}
-.hrow{display:flex;align-items:center;margin-top:5px}
-.brand{display:flex;align-items:center;margin-right:auto}
-.marca{font:700 17px/1 "Space Grotesk",system-ui,sans-serif;letter-spacing:-.01em;white-space:nowrap}
-.marca span{opacity:.72}
-@media (max-width:560px){.marca{font-size:15px}}
-.hb{pointer-events:auto;width:44px;height:44px;border:0;border-radius:50%;background:none;color:inherit;display:grid;place-items:center;cursor:pointer}
-.hb:focus-visible{outline:2px solid currentColor;outline-offset:-4px}
-@media (min-width:760px){.hb.nv{display:none}}
-</style>
-<div class="stage">
-<button class="side" id="prev" aria-label="Card anterior"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
-<div class="ph" id="ph" role="region" aria-roledescription="carrossel" aria-label="Retrospectiva 2026 da Tecnologia" data-tone="light">
-<div class="hud">
-<div class="bars" id="bars"></div>
-<div class="hrow">
-<span class="brand"><span class="marca">Prime<span>Tech</span> 2026</span></span>
-<button class="hb nv" id="hprev" aria-label="Card anterior"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
-<button class="hb" id="snd" aria-label="Ativar som" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m22 9-6 6M16 9l6 6"/></svg></button>
-<button class="hb" id="share" aria-label="Compartilhar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button>
-<button class="hb" id="pb" aria-label="Pausar"></button>
-<button class="hb nv" id="hnext" aria-label="Próximo card"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
-</div>
-</div>
-<div class="tr" id="tr">
+<main class="tela" id="tela">
+  <header class="cabeca"><div class="barras" id="barras" aria-hidden="true"></div>
+    <div class="linha"><div class="marca">Prime<span>Tech</span></div><div class="data" id="data"></div><button type="button" class="pausa" id="pausa" aria-label="Pausar"></button></div></header>
+  <div class="slides" id="slides" role="region" aria-label="Novidades no Salesforce"></div>
+</main>
+<button type="button" class="seta" id="ant" aria-label="Anterior"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+<button type="button" class="seta" id="prox" aria-label="Próxima"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
 
-<style>
-.deal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:calc(3.4*var(--u));padding:calc(1*var(--u)) calc(2.4*var(--u)) calc(2*var(--u))}
-.deal i{container-type:size;display:grid;place-items:center;border-radius:calc(2.6*var(--u));background:var(--c);color:var(--k);box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.14),7px 9px 0 rgba(0,0,0,.18);transform:rotate(var(--r));transition:transform .7s cubic-bezier(.3,1.25,.5,1),opacity .35s;transition-delay:calc(var(--i)*130ms)}
-.deal span{font:900 min(88cqh,150cqw)/.74 var(--dsp);transform:translateY(5cqh)}
-.js .c1:not(.on) .deal i{opacity:0;transform:translateY(-50%) rotate(calc(var(--r)*-3))}
-</style>
-<section class="cd gv c1" data-t="6" data-tone="light" aria-label="Capa">
-<div class="fig deal" role="img" aria-label="2026"><i style="--c:var(--ult);--k:var(--wht);--r:-5deg;--i:0"><span>2</span></i><i style="--c:var(--tea);--k:var(--wht);--r:3deg;--i:1"><span>0</span></i><i style="--c:var(--lem);--k:var(--blk);--r:4deg;--i:2"><span>2</span></i><i style="--c:var(--ros);--k:var(--blk);--r:-3deg;--i:3"><span>6</span></i></div>
-<h1 class="rv" style="--d:550">O ano da Tecnologia em entregas</h1>
-<p class="rv" style="--d:700">Tudo o que a Tecnologia entregou para a empresa em 2026, das grandes iniciativas às melhorias do dia a dia.</p>
-<p class="sm rv" style="--d:850">Toque nas laterais, deslize ou use as setas. Números até 7 de dezembro.</p>
-</section>
-
-<style>
-.waf{display:grid;place-content:center}
-.waf>div{display:grid;grid-template-columns:repeat(var(--c,13),var(--s,20px))}
-.waf .un{height:var(--s,20px);border:1.5px solid var(--wht);border-radius:4px;background:var(--blk)}
-.waf .un.ep{background:var(--ver)}
-.js .c2:not(.on) .waf .un{opacity:0;transform:scale(.2)}
-</style>
-<section class="cd gw c2" data-t="9" data-tone="light" aria-label="Entregas do ano">
-<b class="hero rv" data-n="155">155</b>
-<h2 class="rv" style="--d:120">entregas da Tecnologia em 2026</h2>
-<div class="fig waf" id="waf" data-fit="grid" data-k="155" style="--st:5ms" role="img" aria-label="155 blocos: 21 iniciativas e 134 funcionalidades"></div>
-<div class="key sm"><span><i style="--c:var(--ver)"></i>21 iniciativas, os projetos maiores</span><span><i style="--c:var(--blk)"></i>134 funcionalidades, cada recurso novo entregue</span></div>
-</section>
-
-<style>
-.mon{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:minmax(0,1fr) auto;column-gap:4px}
-.mon .col{display:flex;flex-direction:column;justify-content:flex-end;gap:4px;min-height:0}
-.mon .mv,.mon .ml{font-size:var(--f4);font-weight:600;text-align:center;line-height:1.1}
-.mon .ms{display:flex;flex-direction:column-reverse;gap:2px}
-.mon .un{height:var(--uh,6px);border-radius:2px;background:color-mix(in oklab,var(--blk) 34%,var(--lem))}
-.mon .hi .un{background:color-mix(in oklab,var(--blk) 68%,var(--lem))}
-.mon .pk .un{background:var(--blk)}
-.mon .brk{grid-column:9/12;grid-row:2;margin-top:6px;padding-top:5px;border-top:2px solid var(--blk);text-align:center;font-size:var(--f4);font-weight:600;line-height:1.2}
-.js .c4:not(.on) .mon .un{opacity:0;transform:translateY(-26px)}
-</style>
-<section class="cd gl c4" data-t="10" data-tone="light" aria-label="Ritmo do ano">
-<h2 class="rv">Outubro e novembro foram os meses com mais entregas</h2>
-<p class="rv" style="--d:120">Foram 31 em cada um. De setembro a novembro saíram 72 das 155.</p>
-<div class="fig mon" id="mon" data-fit="mon" style="--st:6ms" role="img" aria-label="Iniciativas e funcionalidades entregues por mês: janeiro 22, fevereiro 7, março 5, abril 6, maio 20, junho 7, julho 5, agosto 5, setembro 10, outubro 31, novembro 31 e dezembro 6"></div>
-</section>
-
-<style>
-.fr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:calc(2.6*var(--u))}
-.fr>div{display:flex;flex-direction:column;justify-content:space-between;gap:8px;padding:calc(3.4*var(--u));border-radius:calc(2.4*var(--u));background:var(--c);color:var(--k)}
-.fr strong{font-size:var(--f4);line-height:1.2}
-.fr b{display:block;font:900 calc(16*var(--u))/.82 var(--dsp)}
-.fr span{display:block;margin-top:6px;font-size:var(--f4);line-height:1.25}
-</style>
-<section class="cd gw c5" data-t="9" data-tone="light" aria-label="As quatro frentes">
-<h2 class="rv">Quatro frentes fizeram esse ano</h2>
-<div class="fig fr">
-<div class="rv" style="--c:var(--ult);--k:var(--wht);--d:150"><strong>Engenharia de Soluções</strong><div><b data-n="147">147</b><span>iniciativas e funcionalidades</span></div></div>
-<div class="rv" style="--c:var(--tea);--k:var(--wht);--d:300"><strong>Governança de TI</strong><div><b data-n="75">75</b><span>entregas em processos, controles e painéis</span></div></div>
-<div class="rv" style="--c:var(--lem);--k:var(--blk);--d:450"><strong>Dados</strong><div><b data-n="709">709</b><span>pedidos de dados atendidos</span></div></div>
-<div class="rv" style="--c:var(--ros);--k:var(--blk);--d:600"><strong>Operações e Serviços de TI</strong><div><b data-n="650">650</b><span>computadores protegidos 24 horas</span></div></div>
-</div>
-<p class="rv" style="--d:750">Cada frente mede o trabalho do seu jeito. Agora, uma de cada vez.</p>
-</section>
-
-<style>
-.et{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:calc(2.6*var(--u))}
-.et>div{display:flex;flex-direction:column;justify-content:flex-end;padding:calc(3.4*var(--u));border-radius:calc(2.4*var(--u));box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.6)}
-.et .t1{grid-row:span 2;background:var(--wht);color:var(--ult);box-shadow:none;justify-content:space-between;gap:12px}
-.ug{flex:1 1 0;min-height:0;display:grid;place-content:start}
-.ug>div{display:grid;grid-template-columns:repeat(var(--c,10),var(--s,10px))}
-.ug .un{height:var(--s,10px);border:1.5px solid var(--wht);border-radius:3px;background:var(--ult)}
-.js .c6:not(.on) .ug .un{opacity:0;transform:scale(.3)}
-.et b{display:block;font:900 calc(15*var(--u))/.82 var(--dsp)}
-.et .t1 b{font-size:calc(20*var(--u))}
-.et span{display:block;margin-top:8px;font-size:var(--f3);line-height:1.2}
-</style>
-<section class="cd gu c6" data-t="9" data-tone="dark" aria-label="Engenharia de Soluções em números">
-<h2>Engenharia de Soluções</h2>
-<p>O time que constrói e evolui os sistemas da empresa.</p>
-<div class="fig et">
-<div class="t1 rv" style="--d:100"><div class="ug" id="ug" data-fit="grid" data-k="126" style="--st:6ms" role="img" aria-label="126 blocos, um por funcionalidade"></div><div><b data-n="126">126</b><span>funcionalidades</span></div></div>
-<div class="rv" style="--d:250;grid-row:span 2"><b data-n="21">21</b><span>iniciativas</span></div>
-</div>
-<p class="sm">Por trás disso, 1.214 histórias de usuário, as partes menores em que cada funcionalidade é dividida, e 791 correções nos sistemas.</p>
-</section>
-
-<style>
-.tms{list-style:none;padding:0;display:flex;flex-direction:column;justify-content:space-between}
-.tms li{display:grid;grid-template-columns:14px minmax(0,1fr);column-gap:calc(3*var(--u));border-top:1.5px solid #dfe2ea;padding-top:calc(1.6*var(--u))}
-.tms li::before{content:"";grid-row:span 2;width:14px;height:18px;margin-top:4px;border-radius:3px;background:var(--ult)}
-.tms strong{font:800 clamp(22px,calc(7*var(--u)),36px)/1.05 var(--dsp);color:var(--ult)}
-.tms span{margin-top:4px;font-size:var(--f4);line-height:1.3}
-</style>
-<section class="cd gw c7" data-t="11" data-tone="light" aria-label="Times de Engenharia">
-<h2 class="rv">Os times por trás das entregas</h2>
-<ul class="fig tms">
-<li class="rv" style="--d:100"><strong>Squad Apps</strong><span>Novo app do consultor e cupons gerados pelo app</span></li>
-<li class="rv" style="--d:160"><strong>Squad Comercial</strong><span>Cupons, descontos com regra e termos de expansão</span></li>
-<li class="rv" style="--d:220"><strong>Squad Contratação e Cadastro</strong><span>Boleto agrupado, nova precificação por produto e frotas</span></li>
-<li class="rv" style="--d:280"><strong>Squad Eventos</strong><span>Indenização integral com custas, leilão e dedução da mensalidade automatizados</span></li>
-<li class="rv" style="--d:340"><strong>Squad Financeiro e Contábil</strong><span>Pagamentos mais seguros, Pix e o Evex conectado ao ERP</span></li>
-<li class="rv" style="--d:400"><strong>Squad Tato</strong><span>TatoSync, a plataforma dos prestadores de rastreamento</span></li>
-</ul>
-</section>
-
-<style>
-.days{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.6cqh}
-.days i,.turn i{display:grid;justify-items:center;gap:.8cqh;padding:1.6cqh 0;border-radius:2cqh;background:#eceef5;font-style:normal}
-.days b{font:800 max(15px,5.4cqh)/1 var(--dsp)}
-.c8 .phone{aspect-ratio:9/16}
-.turn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.6cqh}
-.turn i{border-radius:99px;padding:1.8cqh 0;font-size:max(11px,3.3cqh);white-space:nowrap}
-.days .sel,.turn .sel{background:var(--ult);color:var(--wht)}
-.near{display:flex;align-items:center;gap:2.4cqh;padding:2.2cqh;border-radius:2cqh;box-shadow:inset 0 0 0 1.5px #dcdfe7}
-.near i{flex:none;width:3.8cqh;height:3.8cqh;border-radius:50% 50% 50% 0;background:var(--ver);transform:rotate(-45deg)}
-.okb{margin-top:auto;padding:2.4cqh;border-radius:99px;background:var(--blk);color:var(--wht);text-align:center}
-</style>
-<section class="cd gu c8" data-t="12" data-tone="dark" aria-label="Agendamento pelo app">
-<div class="fig pf" aria-hidden="true"><div class="phone"><div class="scr"><b class="pt">Agendar instalação</b><span>Escolha o dia</span><div class="days"><i>seg<b>14</b></i><i>ter<b>15</b></i><i class="sel">qua<b>16</b></i><i>qui<b>17</b></i></div><span>Escolha o turno</span><div class="turn"><i>Manhã</i><i class="sel">Tarde</i><i>Noite</i></div><div class="near"><i></i>Prestador mais próximo</div><b class="okb">Confirmar</b></div></div></div>
-<h2 class="rv">O associado agenda a instalação do rastreador pelo app</h2>
-<dl class="ab">
-<div class="rv" style="--d:150"><dt>Antes</dt><dd>a equipe de rastreamento ligava para o associado e para o prestador até achar um horário livre.</dd></div>
-<div class="rv" style="--d:300"><dt>Agora</dt><dd>o associado escolhe o dia e o turno no app, com a agenda real dos prestadores mais próximos.</dd></div>
-</dl>
-<p class="sm">Primeira fase: instalação padrão de carros e motos em Minas Gerais.</p>
-</section>
-
-<style>
-.stp{flex:1;list-style:none;margin:0;padding:0;display:flex;flex-direction:column;justify-content:space-between;position:relative}
-.stp::before{content:"";position:absolute;left:calc(2cqh - 1px);top:2cqh;bottom:2cqh;width:2px;background:#d5d8e0}
-.stp li{position:relative;padding-left:7cqh;color:#6f7480;font-size:max(12px,3.9cqh);line-height:4cqh}
-.stp li::before{content:"";position:absolute;left:0;top:0;width:4cqh;height:4cqh;border-radius:50%;background:var(--wht);box-shadow:inset 0 0 0 2px #c5c9d2}
-.stp .d{color:var(--blk)}
-.stp .d::before{background:var(--ult);box-shadow:none}
-.stp .c{color:var(--blk);font-weight:700}
-.stp .c::before{box-shadow:inset 0 0 0 1.2cqh var(--ver)}
-</style>
-<section class="cd gw c9" data-t="11" data-tone="light" aria-label="Evento acompanhado pelo app">
-<div class="fig pf" aria-hidden="true"><div class="phone"><div class="scr"><b class="pt">Meu evento</b><ol class="stp"><li class="d">Abertura</li><li class="d">Direcionamento</li><li class="d">Análise</li><li class="c">Autorizado</li><li>Ressarcimento ou acordo</li><li>Finalizado</li></ol></div></div></div>
-<h2 class="rv">O associado acompanha o evento pelo app</h2>
-<dl class="ab">
-<div class="rv" style="--d:150"><dt>Antes</dt><dd>o associado não tinha uma visão completa do andamento do evento.</dd></div>
-<div class="rv" style="--d:300"><dt>Agora</dt><dd>vê cada etapa no app e na web, do direcionamento ao acordo ou ressarcimento, e resolve pendências por lá.</dd></div>
-</dl>
-<p class="sm">Seis funcionalidades entregues, incluindo o fluxo de vidros.</p>
-</section>
-
-<style>
-.pay{display:grid;place-items:center;container-type:size}
-.cc{position:relative;width:min(80cqw,122cqh);aspect-ratio:1.586;container-type:inline-size;transform:rotate(-7deg);transition:transform .8s cubic-bezier(.2,.9,.25,1.1),opacity .4s}
-.cc::before{content:"";position:absolute;inset:0;border-radius:5cqw;background:var(--wht);transform:rotate(12deg) translate(7cqw,-4cqw);box-shadow:inset 0 0 0 1px rgba(0,0,0,.1)}
-.cc>div{position:absolute;inset:0;border-radius:5cqw;background:linear-gradient(140deg,#ff6b3f,#ee3a10);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.35),9px 11px 0 rgba(0,0,0,.22);padding:7cqw 7.5cqw;display:flex;flex-direction:column;justify-content:space-between;color:var(--blk)}
-.cc .top{display:flex;justify-content:space-between;align-items:center}
-.cc .chip{width:15cqw;aspect-ratio:1.3;border-radius:2.4cqw;background:linear-gradient(135deg,#ffeaa0,#f0c43c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.22)}
-.cc svg{width:10cqw;height:10cqw}
-.cc .num{font:800 7.6cqw/1 var(--dsp);letter-spacing:.04em}
-.cc .nm{font:600 4.6cqw/1 var(--txt);margin-top:2.4cqw}
-.js .c10:not(.on) .cc{opacity:0;transform:translateX(35%) rotate(10deg)}
-</style>
-<section class="cd gu c10" data-t="12" data-tone="dark" aria-label="Pagamentos">
-<div class="fig pay" aria-hidden="true"><div class="cc"><div><div class="top"><i class="chip"></i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8.5 7.5a6 6 0 0 1 0 9"/><path d="M12 5a9.5 9.5 0 0 1 0 14"/><path d="M15.5 2.8a13 13 0 0 1 0 18.4"/></svg></div><div><div class="num">•••• •••• •••• 2026</div><div class="nm">Tecnologia</div></div></div></div></div>
-<h2 class="rv">Cobrança mais segura e com menos perda</h2>
-<ul class="ls">
-<li class="rv" style="--d:150">Pix com baixa automática do pagamento, começando pela adesão da venda direta</li>
-<li class="rv" style="--d:250">Confirmação do banco em toda compra no cartão de crédito (3D Secure), contra fraude</li>
-<li class="rv" style="--d:350">Cartão recusado por um motivo passageiro: o sistema tenta cobrar de novo, uma vez, em até 24 horas</li>
-<li class="rv" style="--d:450">Cobranças Mastercard seguem aprovadas com a nova regra da bandeira, em vigor desde outubro</li>
-<li class="rv" style="--d:550">Cobrança no cartão pela Cielo e integração bancária com o Bradesco</li>
-</ul>
-</section>
-
-<style>
-.bol .dh{display:flex;justify-content:space-between;align-items:baseline;gap:2cqh}
-.veh{list-style:none;margin:0;padding:0;display:grid;gap:1.8cqh}
-.veh li{display:flex;align-items:center;gap:2.4cqh;padding-bottom:1.8cqh;border-bottom:1.5px dashed #d9dce4}
-.veh svg{flex:none;width:9cqh;height:5cqh;color:var(--ult)}
-.bcd{display:block;height:10cqh;background:repeating-linear-gradient(90deg,var(--blk) 0 2px,#0000 2px 4px,var(--blk) 4px 7px,#0000 7px 9px,var(--blk) 9px 10px,#0000 10px 13px,var(--blk) 13px 16px,#0000 16px 18px)}
-</style>
-<section class="cd gw c11" data-t="11" data-tone="light" aria-label="Boleto agrupado">
-<div class="fig df" aria-hidden="true"><div class="doc bol"><div class="dh"><b class="pt">Boleto do grupo</b><span>1 boleto</span></div><ul class="veh"><li><svg viewBox="0 0 48 26"><use href="#car"/></svg>Veículo 1</li><li><svg viewBox="0 0 48 26"><use href="#car"/></svg>Veículo 2</li><li><svg viewBox="0 0 48 26"><use href="#car"/></svg>Veículo 3</li></ul><i class="bcd"></i></div></div>
-<h2 class="rv">Um boleto só para quem tem vários veículos</h2>
-<dl class="ab">
-<div class="rv" style="--d:150"><dt>Antes</dt><dd>cada veículo tinha o seu boleto.</dd></div>
-<div class="rv" style="--d:300"><dt>Agora</dt><dd>os veículos do associado ficam num grupo com um boleto só. Cancelar ou reintegrar um veículo virou um processo único, e o boleto se ajusta sozinho.</dd></div>
-</dl>
-<p class="sm">Seis funcionalidades entregues entre janeiro e setembro.</p>
-</section>
-
-<style>
-.ct .lh{display:flex;align-items:center;gap:2.4cqh;padding-bottom:2.4cqh;border-bottom:1.5px solid #e2e4ea}
-.ct .lg{flex:none;width:7cqh;height:7cqh;border-radius:1.6cqh;background:var(--ult)}
-.ct .hl{background:var(--lem)}
-.ct .sg{display:flex;justify-content:space-between;align-items:flex-end;gap:2cqh;margin-top:1cqh}
-.ct .stamp{padding:1.2cqh 2cqh;border-radius:1.4cqh;box-shadow:inset 0 0 0 2px var(--ult);color:var(--ult);font-style:normal;font-weight:700;font-size:max(12px,3.3cqh);transform:rotate(-6deg)}
-</style>
-<section class="cd gw c13" data-t="12" data-tone="light" aria-label="Contratos automáticos">
-<div class="fig df" aria-hidden="true"><div class="doc ct"><div class="lh"><i class="lg"></i><span class="ln" style="--w:45%"></span></div><b class="pt">Contrato de prestação de serviços</b><span class="ln"></span><span class="ln hl" style="--w:72%"></span><span class="ln"></span><span class="ln hl" style="--w:58%"></span><span class="ln" style="--w:84%"></span><div class="sg"><span class="ln" style="--w:40%"></span><em class="stamp">Gerado pelo sistema</em></div></div></div>
-<h2 class="rv">Contratos que se montam sozinhos</h2>
-<dl class="ab">
-<div class="rv" style="--d:150"><dt>Antes</dt><dd>o RH montava cada contrato de prestador PJ à mão.</dd></div>
-<div class="rv" style="--d:300"><dt>Agora</dt><dd>o EvexPay gera contratos e aditivos a partir de uma planilha, com o timbrado da empresa certa e um painel de vigências. Os termos de expansão também saem de modelos, com assinatura e distrato.</dd></div>
-</dl>
-</section>
-
-<style>
-.ck{list-style:none;margin:0;padding:0;display:grid;gap:2.6cqh}
-.ck li{display:flex;align-items:center;gap:2.6cqh}
-.ck .cb{flex:none;position:relative;width:5cqh;height:5cqh;border-radius:1.2cqh;background:var(--ult)}
-.ck .cb::after{content:"";position:absolute;left:34%;top:16%;width:28%;height:50%;border:solid var(--wht);border-width:0 .9cqh .9cqh 0;transform:rotate(45deg)}
-.ck .lk{padding:2cqh;border-radius:1.8cqh;background:var(--lem);font-weight:700}
-.ck svg{flex:none;width:5cqh;height:5cqh}
-</style>
-<section class="cd gu c14" data-t="11" data-tone="dark" aria-label="Eventos com menos trabalho manual">
-<div class="fig df" aria-hidden="true"><div class="doc"><b class="pt">Checklist de perda total</b><ul class="ck"><li><i class="cb"></i><span class="ln" style="--w:70%"></span></li><li><i class="cb"></i><span class="ln" style="--w:55%"></span></li><li><i class="cb"></i><span class="ln" style="--w:64%"></span></li><li class="lk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Trava de valor antes do envio</li></ul></div></div>
-<h2 class="rv">Evento com menos trabalho manual</h2>
-<ul class="ls">
-<li class="rv" style="--d:150">O checklist de perda total é preenchido automaticamente, com trava de valor antes de seguir para a indenização integral.</li>
-<li class="rv" style="--d:300">Eventos parados por falta de retorno do associado são encerrados por uma rotina, que libera os valores reservados e cancela as ordens de compra no ERP.</li>
-</ul>
-</section>
-
-<style>
-.mx{list-style:none;padding:0;display:flex;flex-direction:column;justify-content:space-between}
-.mx li{border-top:1.5px solid color-mix(in oklab,currentColor 40%,transparent);padding-top:calc(1.3*var(--u));font-size:var(--f4);line-height:1.3}
-.mx strong{display:block;margin-bottom:2px;font:800 var(--f3)/1.15 var(--dsp)}
-</style>
-<style>
-.t1 .phone{aspect-ratio:9/15}
-.ag{display:grid;grid-template-columns:auto repeat(5,minmax(0,1fr));gap:1cqh;font-size:max(10px,3cqh)}
-.ag span{text-align:center;color:#6f7480}
-.ag em{font-style:normal;align-self:center;color:#6f7480}
-.ag i{height:7cqh;border-radius:1.4cqh;box-shadow:inset 0 0 0 1.5px #dfe2ea}
-.ag .a{background:var(--ult);box-shadow:none}
-.ag .r{background:var(--lem);box-shadow:none}
-.agk{display:flex;flex-wrap:wrap;gap:1cqh 3cqh;font-size:max(10px,3cqh)}
-.nx{margin-top:auto;display:grid;gap:.8cqh;padding:2.4cqh;border-radius:2.4cqh;background:var(--ult);color:var(--wht);font-size:max(11px,3.2cqh)}
-.nx b{font:800 max(14px,4.8cqh)/1.1 var(--dsp)}
-.agk i{display:inline-block;width:2.6cqh;height:2.6cqh;margin-right:1cqh;border-radius:.6cqh;vertical-align:-.3cqh;background:var(--c);box-shadow:inset 0 0 0 1.5px var(--o,transparent)}
-</style>
-<section class="cd gw t1" data-t="12" data-tone="light" aria-label="TatoSync">
-<div class="fig pf" aria-hidden="true"><div class="phone"><div class="scr"><b class="pt">Agenda do prestador</b><div class="ag"><em></em><span>seg</span><span>ter</span><span>qua</span><span>qui</span><span>sex</span><em>Manhã</em><i class="a"></i><i></i><i class="a"></i><i class="r"></i><i></i><em>Tarde</em><i></i><i class="a"></i><i class="a"></i><i></i><i class="a"></i><em>Noite</em><i class="r"></i><i></i><i></i><i class="a"></i><i></i></div><div class="agk"><span><i style="--c:var(--ult)"></i>Instalação</span><span><i style="--c:var(--lem)"></i>Retirada</span><span><i style="--c:transparent;--o:#c5c9d2"></i>Livre</span></div><div class="nx"><span>Próximo serviço</span><b>Instalação</b><span>Quarta, à tarde</span></div></div></div></div>
-<h2 class="rv">TatoSync: a agenda dos prestadores de rastreamento</h2>
-<p class="rv" style="--d:120">O prestador cuida da agenda e dos serviços num só lugar. É dessa agenda que sai o horário que o associado escolhe no app.</p>
-<ul class="ls">
-<li class="rv" style="--d:220">Instalação, retirada e cancelamento de serviços pelo TatoSync</li>
-<li class="rv" style="--d:300">Login simplificado e acesso controlado para cada prestador</li>
-<li class="rv" style="--d:380">Novas empresas parceiras e clientes de fora, como a Loc Agora</li>
-</ul>
-<p class="sm">13 entregas em 2026.</p>
-</section>
-
-<style>
-.cpf{display:grid;place-items:center;container-type:size}
-.cp{position:relative;width:min(78cqw,120cqh);aspect-ratio:2.2;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4cqh;padding:0 9cqh 0 10cqh;border-radius:5cqh;background:var(--lem);color:var(--blk);transform:rotate(-6deg);box-shadow:10px 12px 0 rgba(0,0,0,.22);-webkit-mask:radial-gradient(circle at 0 50%,#0000 7cqh,#000 7.2cqh) left/51% 100% no-repeat,radial-gradient(circle at 100% 50%,#0000 7cqh,#000 7.2cqh) right/51% 100% no-repeat;mask:radial-gradient(circle at 0 50%,#0000 7cqh,#000 7.2cqh) left/51% 100% no-repeat,radial-gradient(circle at 100% 50%,#0000 7cqh,#000 7.2cqh) right/51% 100% no-repeat;transition:transform .8s cubic-bezier(.2,.9,.25,1.1),opacity .4s}
-.cp span{min-width:0;font:800 max(15px,6.6cqh)/1.05 var(--dsp)}
-.cp small{display:block;margin-top:2cqh;font:600 max(12px,3.6cqh)/1.25 var(--txt)}
-.cp b{font:900 24cqh/.8 var(--dsp);padding-left:5cqh;border-left:3px dashed rgba(20,20,20,.35)}
-.js .cu:not(.on) .cp{opacity:0;transform:translateX(30%) rotate(8deg)}
-</style>
-<section class="cd gu cu" data-t="12" data-tone="dark" aria-label="Cupons de desconto">
-<div class="fig cpf" aria-hidden="true"><div class="cp"><span>Cupom de desconto<small>Gerado pelo app do consultor</small></span><b>%</b></div></div>
-<h2 class="rv">Cupons de desconto com regra e orçamento</h2>
-<ul class="ls">
-<li class="rv" style="--d:150">O comercial define as regras e o orçamento dos descontos</li>
-<li class="rv" style="--d:230">O consultor gera e acompanha os cupons pelo app</li>
-<li class="rv" style="--d:310">O cupom vale também para veículo que já está ativo</li>
-<li class="rv" style="--d:390">Importação em massa e relatórios de uso</li>
-</ul>
-<p class="sm">9 entregas em 2026.</p>
-</section>
-
-<style>
-.ap .phone{aspect-ratio:9/16}
-.home{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.8cqh;flex:1}
-.home i{display:flex;flex-direction:column;justify-content:flex-end;gap:1cqh;padding:2cqh;border-radius:2.4cqh;background:#eceef5;font-style:normal;font-size:max(11px,3.3cqh);overflow-wrap:anywhere}
-.home i::before{content:"";width:5cqh;height:5cqh;border-radius:1.4cqh;background:var(--c,var(--ult))}
-.home .hl{background:var(--ult);color:var(--wht)}
-.home .hl::before{background:var(--wht)}
-</style>
-<section class="cd gw ap" data-t="12" data-tone="light" aria-label="Novo app do consultor">
-<div class="fig pf" aria-hidden="true"><div class="phone"><div class="scr"><b class="pt">Olá, consultor</b><div class="home"><i class="hl">Simulação</i><i style="--c:var(--ver)">Adesão</i><i style="--c:var(--tea)">Panfletos</i><i style="--c:var(--lem)">Cupons</i></div></div></div></div>
-<h2 class="rv">Novo app do consultor</h2>
-<p class="rv" style="--d:120">O app foi reconstruído numa plataforma nova, começando pelas telas que o consultor mais usa.</p>
-<ul class="ls">
-<li class="rv" style="--d:220">Página inicial e login novos</li>
-<li class="rv" style="--d:300">Simulação e adesão refeitas</li>
-<li class="rv" style="--d:380">Panfletos para divulgação direto no app</li>
-<li class="rv" style="--d:460">Qualidade e uso acompanhados de perto</li>
-</ul>
-<p class="sm">7 funcionalidades entregues em novembro.</p>
-</section>
-
-<section class="cd gu c15" data-t="14" data-tone="dark" aria-label="Mais entregas de Engenharia">
-<h2 class="rv">Mais entregas que fizeram diferença</h2>
-<ul class="fig mx">
-<li class="rv" style="--d:100"><strong>Evex conectado ao ERP</strong>Assistência 24h, eventos, rastreamento e recorrência passam direto para o ERP Sênior, em 11 entregas.</li>
-<li class="rv" style="--d:160"><strong>Notificações pelo iCarta</strong>Envio de comunicações integrado ao sistema, em 7 entregas.</li>
-<li class="rv" style="--d:220"><strong>Plataforma de assistência da Tato</strong>Base própria, pronta para atender novas seguradoras.</li>
-<li class="rv" style="--d:280"><strong>Desconto do rastreador sem surpresa</strong>O gestor vê antes do fechamento, o consultor contesta pelo sistema e a ajuda de custo vai sozinha para o ERP.</li>
-<li class="rv" style="--d:340"><strong>Prestadores mais bem informados</strong>Status e pagamentos visíveis para o prestador, e reembolso de assistência e rastreamento.</li>
-<li class="rv" style="--d:400"><strong>Novas formas de vender</strong>Venda direta online, cobrança pro rata, cotação para frotas e análise cadastral reformulada.</li>
-</ul>
-</section>
-
-<style>
-.tl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;justify-content:space-between;position:relative}
-.tl::before{content:"";position:absolute;left:calc(var(--mw,10)*var(--u) + 6px);top:.6em;bottom:.6em;width:2px;background:color-mix(in oklab,currentColor 35%,transparent)}
-.tl li{display:grid;grid-template-columns:calc(var(--mw,10)*var(--u)) minmax(0,1fr);gap:18px;align-items:baseline;font-size:var(--f4);line-height:1.3}
-.tl b{font:800 var(--f3)/1 var(--dsp)}
-.tl span{position:relative}
-.tl span::before{content:"";position:absolute;left:-16px;top:.42em;width:8px;height:8px;border-radius:50%;background:var(--dot,var(--lem))}
-</style>
-<section class="cd ge c16" data-t="14" data-tone="dark" aria-label="Governança de TI mês a mês">
-<h2>Governança de TI, mês a mês</h2>
-<p class="rv">A área que cuida para que a Tecnologia funcione com disciplina, segurança e conformidade.</p>
-<ol class="fig tl">
-<li class="rv" style="--d:150"><b>jan</b><span>Comunicação padronizada da entrada de novos colaboradores</span></li>
-<li class="rv" style="--d:200"><b>fev</b><span>Incidentes classificados por criticidade e controles de segurança mapeados</span></li>
-<li class="rv" style="--d:250"><b>mar</b><span>Nova assinatura de e-mail e repositório de contratos de tecnologia</span></li>
-<li class="rv" style="--d:300"><b>abr</b><span>TV corporativa no ar e gestão dos pagamentos de tecnologia</span></li>
-<li class="rv" style="--d:350"><b>mai</b><span>Painel de maturidade da governança</span></li>
-<li class="rv" style="--d:400"><b>jun</b><span>Formulário para decidir entre comprar ou desenvolver e procedimento de backup</span></li>
-<li class="rv" style="--d:450"><b>jul</b><span>Norma de gestão de ativos e agente de IA que concilia o orçamento</span></li>
-<li class="rv" style="--d:500"><b>ago</b><span>Painel de orçado x realizado e fluxo próprio para o Suporte de TI</span></li>
-<li class="rv" style="--d:550"><b>set</b><span>Diagnóstico de maturidade COBIT, com relatório e proposta de evolução</span></li>
-<li class="rv" style="--d:600"><b>out</b><span>Registro de mudanças automático e roadmap de Governança de TI publicado</span></li>
-<li class="rv" style="--d:650"><b>nov</b><span>Procedimento de comprar ou desenvolver</span></li>
-</ol>
-</section>
-
-<style>
-.flowf{display:grid;align-content:center}
-.flow{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center;font-size:var(--f4);font-weight:600;line-height:1.2}
-.flow .ln2{position:absolute;left:16.7%;right:16.7%;top:calc(9*var(--u));height:4px;margin-top:-2px;background:var(--tea)}
-.flow .nd i{position:relative;z-index:1;display:grid;place-items:center;margin:0 auto 10px;width:calc(18*var(--u));height:calc(18*var(--u));border-radius:50%;background:var(--tea);color:var(--wht);box-shadow:inset 0 -5px 0 rgba(0,0,0,.22)}
-.flow .nd svg{width:46%;height:46%}
-.flow .tok{position:absolute;z-index:2;top:50%;left:100%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:var(--ver)}
-.js .c17.on .flow .tok{animation:tok 2.4s .6s cubic-bezier(.6,0,.3,1) both}
-@keyframes tok{0%{left:0}45%,55%{left:50%}100%{left:100%}}
-</style>
-<section class="cd gw c17" data-t="11" data-tone="light" aria-label="Gestão de mudanças">
-<h2 class="rv">Mudança nos sistemas só vai ao ar com registro aprovado</h2>
-<div class="fig flowf" aria-hidden="true"><div class="flow rv" style="--d:100"><div class="ln2"><i class="tok"></i></div><div class="nd"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/></svg></i>Mudança pronta</div><div class="nd"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M9 12.5l2 2 4-4"/></svg></i>Registro aprovado</div><div class="nd"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17V5M7 10l5-5 5 5M5 20h14"/></svg></i>No ar</div></div></div>
-<dl class="ab">
-<div class="rv" style="--d:250"><dt>Antes</dt><dd>o registro da mudança não era obrigatório para publicar.</dd></div>
-<div class="rv" style="--d:400"><dt>Agora</dt><dd>toda publicação passa pela gestão de mudanças, com regras para mudança normal, emergencial e padrão, fluxo automático e painel até na TV corporativa.</dd></div>
-</dl>
-</section>
-
-<style>
-.iaf{display:grid;place-items:center;container-type:size}
-.ed{width:min(88cqw,150cqh);display:flex;flex-direction:column;border-radius:4cqh;background:#0d2e31;box-shadow:10px 12px 0 rgba(0,0,0,.25);overflow:hidden;transform:rotate(-2deg);transition:transform .8s cubic-bezier(.2,.9,.25,1.1),opacity .4s;font:600 max(11px,3.6cqh)/1.2 var(--txt);color:#cfe3e4}
-.ed .bar{display:flex;align-items:center;gap:2cqh;padding:3cqh 4cqh;background:#082224}
-.ed .bar i{width:3cqh;height:3cqh;border-radius:50%;background:#2f5558}
-.ed .bar span{margin-left:2cqh}
-.ed .bd{display:grid;gap:2.6cqh;padding:5cqh 5cqh 6cqh}
-.ed .l{display:flex;gap:2cqh;align-items:center}
-.ed .l em{width:4cqh;font-style:normal;color:#4f7a7d;text-align:right}
-.ed .l i{height:2.8cqh;border-radius:99px;background:var(--c,#2f6a6e)}
-.ed .ai{position:relative;display:grid;gap:2.6cqh;margin:1cqh -2cqh;padding:3.4cqh 2cqh;border-radius:2.4cqh;background:rgba(255,225,74,.14);box-shadow:inset 0 0 0 2px var(--lem)}
-.ed .tag{position:absolute;top:-3cqh;right:3cqh;padding:.8cqh 2.4cqh;border-radius:99px;background:var(--lem);color:var(--blk);font-weight:700}
-.ed .ok{display:flex;align-items:center;gap:2.4cqh;margin:0 4cqh 5cqh;padding:2.6cqh 3cqh;border-radius:3cqh;background:var(--wht);color:var(--blk)}
-.ed .ok svg{flex:none;width:9cqh;height:9cqh}
-.ed .ok span{flex:1;min-width:0}
-.ed .ok b{display:block;white-space:nowrap;font:800 max(13px,4.6cqh)/1.1 var(--dsp)}
-.ed .ok small{display:block;margin-top:.6cqh;font:600 max(11px,3.2cqh)/1.2 var(--txt);color:#5d6470}
-.ed .ok em{flex:none;padding:1cqh 2.2cqh;border-radius:99px;background:var(--tea);color:var(--wht);font:700 max(11px,3.2cqh)/1.2 var(--txt);font-style:normal}
-.js .ia2:not(.on) .ed{opacity:0;transform:translateY(12%) rotate(4deg)}
-.pl3{list-style:none;margin:0;padding:0;display:grid;gap:calc(1.6*var(--u))}
-.pl3 li{display:grid;grid-template-columns:calc(30*var(--u)) minmax(0,1fr);gap:calc(3*var(--u));align-items:baseline;border-top:1.5px solid color-mix(in oklab,var(--wht) 40%,transparent);padding-top:calc(1.6*var(--u));font-size:var(--f4);line-height:1.3}
-.pl3 strong{font:800 var(--f3)/1.1 var(--dsp);color:var(--lem)}
-</style>
-<section class="cd ge ia2" data-t="11" data-tone="dark" aria-label="IA no desenvolvimento">
-<div class="fig iaf" aria-hidden="true"><div class="ed"><div class="bar"><i></i><i></i><i></i><span>proposta-tecnica.md</span></div><div class="bd"><div class="l"><em>1</em><i style="width:52%;--c:#3f8a8f"></i></div><div class="l"><em>2</em><i style="width:74%"></i></div><div class="ai"><b class="tag">sugestão da IA</b><div class="l"><em>3</em><i style="width:66%;--c:var(--lem)"></i></div><div class="l"><em>4</em><i style="width:44%;--c:var(--lem)"></i></div><div class="l"><em>5</em><i style="width:58%;--c:var(--lem)"></i></div></div><div class="l"><em>6</em><i style="width:38%"></i></div></div><div class="ok"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#0b5d63"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Revisão humana</b><small>antes de ir ao ar</small></span><em>Aprovado</em></div></div></div>
-<h2 class="rv">IA integrada ao processo de desenvolvimento</h2>
-<ul class="pl3">
-<li class="rv" style="--d:150"><strong>Padronizada</strong><span>O mesmo fluxo em todas as squads, do pedido à publicação, em procedimento oficial.</span></li>
-<li class="rv" style="--d:250"><strong>Consciente</strong><span>A IA apoia cada etapa, e as pessoas aprovam, revisam, testam e respondem pelo que vai ao ar.</span></li>
-<li class="rv" style="--d:350"><strong>Mais eficiente</strong><span>Entregas mais ágeis e com mais qualidade, com proposta, código e testes documentados.</span></li>
-</ul>
-</section>
-
-<style>
-.dg{display:grid;place-content:center}
-.dg>div{display:grid;grid-template-columns:repeat(var(--c,30),var(--s,9px))}
-.dg .un{height:var(--s,9px);border:1px solid var(--lem);border-radius:3px;background:var(--blk)}
-.dg .b{background:var(--ult)}
-.dg .c{background:var(--ver)}
-.dg .d{background:transparent;box-shadow:inset 0 0 0 1.2px var(--blk)}
-.js .c19:not(.on) .dg .un{opacity:0;transform:scale(.3)}
-</style>
-<section class="cd gl c19" data-t="10" data-tone="light" aria-label="Dados">
-<h2>Dados</h2>
-<div><b class="hero rv" data-n="709">709</b><p class="rv" style="--d:150;margin-top:calc(2.6*var(--u))">pedidos de relatórios, painéis e dados atendidos. Metade veio de uma área só: Performance, com 356.</p></div>
-<div class="fig dg" id="dg" data-fit="grid" data-k="709" style="--st:1.4ms" role="img" aria-label="709 blocos: 350 relatórios, 233 painéis, 70 de estrutura de dados e os demais"></div>
-<div class="key sm"><span><i style="--c:var(--blk)"></i>350 relatórios</span><span><i style="--c:var(--ult)"></i>233 painéis</span><span><i style="--c:var(--ver)"></i>70 de estrutura de dados</span><span><i style="--c:transparent;--o:var(--blk)"></i>demais</span></div>
-</section>
-
-<style>
-.med{display:flex;flex-direction:column;justify-content:space-evenly}
-.med .row{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:calc(3.4*var(--u));align-items:end}
-.slab::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:calc(4*var(--u));background:var(--tp);clip-path:polygon(7% 0,93% 0,100% 100%,0 100%)}
-.slab{position:relative;display:block;justify-self:center;width:var(--w);height:calc(15*var(--u));border-radius:calc(2*var(--u));background:linear-gradient(180deg,var(--a),var(--b));box-shadow:inset 0 2px 0 rgba(255,255,255,.6),inset 0 calc(-2.6*var(--u)) 0 rgba(0,0,0,.16),inset 0 0 0 1px rgba(0,0,0,.12),6px 8px 0 rgba(20,20,20,.12);transition:transform .6s cubic-bezier(.3,1.3,.5,1),opacity .3s;transition-delay:calc(var(--i)*220ms)}
-.med strong{display:block;font:800 var(--f2)/1 var(--dsp)}
-.med span{display:block;font-size:var(--f4);line-height:1.3;margin-top:3px}
-.js .c20:not(.on) .slab{opacity:0;transform:translateY(-70px)}
-</style>
-<section class="cd gw c20" data-t="10" data-tone="light" aria-label="Base única de dados">
-<h2 class="rv">Os dados da empresa numa base única</h2>
-<div class="fig med">
-<div class="row"><i class="slab" style="--w:70%;--a:#f8d35a;--b:#dcaa1c;--tp:#ffe796;--i:2"></i><div><strong>Ouro</strong><span>pronto para análise e painéis</span></div></div>
-<div class="row"><i class="slab" style="--w:85%;--a:#eef0f3;--b:#bfc5ce;--tp:#f9fafb;--i:1"></i><div><strong>Prata</strong><span>tratado e padronizado</span></div></div>
-<div class="row"><i class="slab" style="--w:100%;--a:#dc9763;--b:#ad6430;--tp:#ecb994;--i:0"></i><div><strong>Bronze</strong><span>bruto, como chega da origem</span></div></div>
-</div>
-<p class="rv" style="--d:300">Leads do Salesforce, carteira e faturamento passam a ficar numa base organizada em camadas, do dado bruto ao dado pronto para análise.</p>
-<p class="sm">Quatro funcionalidades entregues em novembro.</p>
-</section>
-
-<style>
-.o1 .tl{--mw:14;--dot:var(--blk)}
-</style>
-<section class="cd gr o1" data-t="14" data-tone="light" aria-label="Operações e Serviços de TI mês a mês">
-<h2>Operações e Serviços de TI, mês a mês</h2>
-<p class="rv">A área que cuida de computadores, rede, telefonia, atendimento e segurança.</p>
-<ol class="fig tl">
-<li class="rv" style="--d:150"><b>jan/fev</b><span>GLPI: um canal só para pedidos de TI e controle dos equipamentos</span></li>
-<li class="rv" style="--d:200"><b>mar/abr</b><span>13 controles de segurança do padrão internacional CIS</span></li>
-<li class="rv" style="--d:250"><b>1º sem</b><span>Nova sede da Universo AGV e computadores novos na Assistência 24h</span></li>
-<li class="rv" style="--d:300"><b>abr/jun</b><span>Diagnóstico da área, plano de 18 meses e nova estrutura em três equipes</span></li>
-<li class="rv" style="--d:350"><b>jul</b><span>Nova URA do 0800 e computadores novos nas áreas financeiras</span></li>
-<li class="rv" style="--d:400"><b>set</b><span>Telefonia e Contact Center numa plataforma nova, em 16 áreas</span></li>
-<li class="rv" style="--d:450"><b>out</b><span>URA do Suporte de TI, Contact Center integrado ao Evex e equipamentos da nova rede Wi-Fi comprados</span></li>
-<li class="rv" style="--d:500"><b>nov</b><span>Proteção 24 horas nos computadores e acessos aos sistemas críticos centralizados</span></li>
-<li class="rv" style="--d:550"><b>dez</b><span>Troca de computadores chega a Tecnologia, AGV e Tato</span></li>
-</ol>
-</section>
-
-<style>
-.pc{display:grid;place-content:center}
-.pc>div{display:grid;grid-template-columns:repeat(var(--c,30),var(--s,10px))}
-.pc .un{height:var(--s,10px);border:1px solid var(--blk);border-radius:2px;background:var(--wht)}
-.pc::after{content:"";position:absolute;top:0;bottom:0;left:0;width:3px;border-radius:2px;background:var(--ver);opacity:0}
-.js .o2.on .pc::after{animation:scan 2.4s 1.2s ease-in-out both}
-@keyframes scan{0%{left:0;opacity:1}92%{opacity:1}100%{left:100%;opacity:0}}
-.js .o2:not(.on) .pc .un{opacity:0;transform:scale(.3)}
-</style>
-<section class="cd gk o2" data-t="12" data-tone="dark" aria-label="Segurança dos computadores">
-<h2 class="rv">650 computadores protegidos 24 horas por dia</h2>
-<div class="fig pc" id="pc" data-fit="grid" data-k="650" style="--st:1.2ms" role="img" aria-label="650 blocos, um por computador protegido"></div>
-<dl class="ab">
-<div class="rv" style="--d:200"><dt>Antes</dt><dd>não havia monitoramento contínuo nem resposta formal a incidentes de segurança.</dd></div>
-<div class="rv" style="--d:350"><dt>Agora</dt><dd>uma plataforma vigia os computadores o tempo todo, responde a ameaças, evita vazamento de dados e treina as pessoas com simulações de golpe por e-mail.</dd></div>
-</dl>
-</section>
-
-<style>
-.tel{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr);gap:calc(3*var(--u));align-items:center}
-.hs{display:grid;justify-items:center;gap:10px;text-align:center}
-.hs svg{width:100%;max-width:200px;aspect-ratio:1}
-.hs b{font:800 var(--f3)/1.1 var(--dsp)}
-.bb{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:calc(2.8*var(--u))}
-.bb li{position:relative;padding:calc(2.8*var(--u)) calc(3.4*var(--u));border-radius:calc(3*var(--u)) calc(3*var(--u)) calc(3*var(--u)) 4px;background:var(--ros);font-size:var(--f4);line-height:1.25;transition:transform .5s cubic-bezier(.3,1.3,.5,1),opacity .3s;transition-delay:calc(300ms + var(--i)*160ms)}
-.bb li::before{content:"";position:absolute;left:-9px;bottom:0;border:solid transparent;border-width:0 10px 10px 0;border-right-color:var(--ros)}
-.bb b{display:block;margin-bottom:2px;font:800 clamp(16px,calc(5*var(--u)),24px)/1.1 var(--dsp)}
-.js .o3:not(.on) .bb li{opacity:0;transform:translateX(-16px) scale(.9)}
-.js .o3:not(.on) .hs svg{transform:rotate(-30deg) scale(.8);opacity:0}
-.hs svg{transition:transform .7s cubic-bezier(.3,1.3,.5,1),opacity .4s}
-</style>
-<section class="cd gw o3" data-t="12" data-tone="light" aria-label="Telefonia e URAs">
-<h2 class="rv">Telefonia nova em 16 áreas</h2>
-<div class="fig tel" role="img" aria-label="Nova URA dos 0800: Assistência 24 Horas com novas subopções, Rastreamento com direcionamento por estado, pesquisa de satisfação nas filas do Rastreamento e nova opção na URA AGV"><div class="hs"><svg viewBox="-1 -1 26 26" aria-hidden="true"><path fill="#141414" d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/><path d="M15 6.2a2.8 2.8 0 0 1 2.8 2.8M15 2.4a6.6 6.6 0 0 1 6.6 6.6" fill="none" stroke="#ff4a1c" stroke-width="1.7" stroke-linecap="round"/></svg><b>Nova URA dos 0800</b></div><ul class="bb"><li style="--i:0"><b>Assistência 24 Horas</b>com novas subopções</li><li style="--i:1"><b>Rastreamento</b>com direcionamento por estado</li><li style="--i:2"><b>Pesquisa de satisfação</b>nas filas do Rastreamento</li><li style="--i:3"><b>URA AGV</b>com nova opção</li></ul></div>
-<dl class="ab">
-<div class="rv" style="--d:400"><dt>Antes</dt><dd>uma plataforma antiga, dependente de customizações, sustentando o 0800, canal emergencial do associado.</dd></div>
-<div class="rv" style="--d:550"><dt>Agora</dt><dd>telefonia e Contact Center mais estáveis, escaláveis e com recursos nativos, com as 16 áreas migradas em duas semanas.</dd></div>
-</dl>
-<p class="sm">A nova URA do 0800 foi reorganizada em julho para levar o associado mais rápido ao atendimento certo.</p>
-</section>
-
-<section class="cd gr o4" data-t="14" data-tone="light" aria-label="Mais entregas de Operações e Serviços de TI">
-<h2 class="rv">Mais entregas que fizeram diferença</h2>
-<ul class="fig mx">
-<li class="rv" style="--d:100"><strong>Suporte de TI organizado</strong>97 pedidos atendidos desde setembro, cada um com fluxo e acompanhamento.</li>
-<li class="rv" style="--d:160"><strong>Catálogo de serviços revisado</strong>Mais claro para quem pede e com mais áreas atendidas pelo mesmo canal.</li>
-<li class="rv" style="--d:220"><strong>Internet sem queda</strong>Troca automática entre os três links quando um deles falha.</li>
-<li class="rv" style="--d:280"><strong>Problemas vistos antes</strong>Servidores, rede e sistemas monitorados para agir antes de a falha chegar às áreas.</li>
-<li class="rv" style="--d:340"><strong>Incidentes com processo</strong>Gestão revisada, formalizada em norma e com os times treinados.</li>
-<li class="rv" style="--d:400"><strong>SharePoint reorganizado</strong>Arquivos das empresas do grupo mais fáceis de achar.</li>
-<li class="rv" style="--d:460"><strong>Salas de reunião no Outlook</strong>Reserva das salas direto pelo calendário.</li>
-</ul>
-</section>
-
-<style>
-.c23 .big{display:flex;flex-direction:column;justify-content:space-evenly}
-.c23 .hero{font-size:calc(34*var(--u))}
-.c23 .hot{color:var(--ver)}
-.c23 .big p{margin-top:calc(2.6*var(--u))}
-</style>
-<section class="cd gk c23" data-t="10" data-tone="dark" aria-label="Incidentes e mudanças">
-<h2 class="rv">E a operação não parou</h2>
-<div class="fig big">
-<div class="rv" style="--d:150"><b class="hero hot" data-n="6367">6.367</b><p>incidentes resolvidos, quase 19 por dia. Incidente é uma falha nos sistemas que precisa de correção rápida.</p></div>
-<div class="rv" style="--d:350"><b class="hero" data-n="221">221</b><p>mudanças colocadas no ar nos sistemas, mais de quatro por semana. Cada atualização, correção ou recurso novo foi planejado, registrado e aprovado antes de chegar a quem usa.</p></div>
-</div>
-</section>
-
-<style>
-.mp{list-style:none;padding:0;display:flex;flex-direction:column;justify-content:space-between}
-.mp li{display:grid;grid-template-columns:calc(8*var(--u)) minmax(0,1fr);column-gap:calc(2.6*var(--u));align-items:baseline;border-top:1.5px solid color-mix(in oklab,var(--wht) 55%,transparent);padding-top:calc(1.3*var(--u));font-size:var(--f4);line-height:1.3}
-.mp b{font:900 var(--f2)/.9 var(--dsp)}
-</style>
-<section class="cd gu c24" data-t="12" data-tone="dark" aria-label="Reta final do ano">
-<h2>Na reta final do ano</h2>
-<div class="duo"><b class="hero rv" data-n="11">11</b><p class="rv" style="--d:150">funcionalidades entregues em novembro e dezembro.</p></div>
-<ul class="fig mp">
-<li class="rv" style="--d:250"><b>4</b><span><strong>Nova precificação por produto:</strong> preço, regras, franquias e adaptação do usuário</span></li>
-<li class="rv" style="--d:320"><b>2</b><span><strong>Frotas:</strong> adesão e análise cadastral</span></li>
-<li class="rv" style="--d:390"><b>1</b><span>Pix na adesão da venda direta</span></li>
-<li class="rv" style="--d:460"><b>1</b><span>Novo faturamento da Tato</span></li>
-<li class="rv" style="--d:530"><b>1</b><span>Distrato nos termos de expansão</span></li>
-<li class="rv" style="--d:600"><b>1</b><span>Formulário na CAT com o checklist identificado automaticamente</span></li>
-<li class="rv" style="--d:670"><b>1</b><span>Revisão das mensagens automáticas enviadas aos associados</span></li>
-</ul>
-</section>
-
-<style>
-.rc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(3.4*var(--u)) calc(2.6*var(--u));align-content:space-evenly}
-.rc>div{border-top:1.5px solid var(--blk);padding-top:calc(1.4*var(--u))}
-.rc b{display:block;font:900 var(--f2)/1 var(--dsp)}
-.rc span{display:block;margin-top:3px;font-size:var(--f4);line-height:1.22}
-.again{align-self:flex-start;display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 22px;border:0;border-radius:999px;background:var(--blk);color:var(--wht);font:600 16px/1 var(--txt);cursor:pointer}
-.again:focus-visible{outline:3px solid var(--blk);outline-offset:3px}
-.acts{display:flex;flex-wrap:wrap;gap:10px}
-.again.ghost{background:none;color:var(--blk);box-shadow:inset 0 0 0 2px var(--blk)}
-.c25 .foot{margin:0;font-size:11px;line-height:1.3;opacity:.7}
-</style>
-<section class="cd gv c25" data-t="0" data-tone="light" aria-label="Resumo do ano">
-<h2 class="rv">Esse foi o 2026 da Tecnologia</h2>
-<div class="fig rc">
-<div class="rv" style="--d:100"><b data-n="21">21</b><span>iniciativas</span></div>
-<div class="rv" style="--d:160"><b data-n="134">134</b><span>funcionalidades</span></div>
-<div class="rv" style="--d:280"><b data-n="709">709</b><span>pedidos de dados</span></div>
-<div class="rv" style="--d:340"><b data-n="75">75</b><span>entregas de Governança de TI</span></div>
-<div class="rv" style="--d:400"><b data-n="650">650</b><span>computadores protegidos 24h</span></div>
-<div class="rv" style="--d:460"><b data-n="16">16</b><span>áreas na nova telefonia</span></div>
-<div class="rv" style="--d:520"><b data-n="6367">6.367</b><span>incidentes resolvidos</span></div>
-<div class="rv" style="--d:580"><b data-n="221">221</b><span>mudanças nos sistemas, todas aprovadas</span></div>
-</div>
-<p class="rv" style="--d:700">Obrigado a cada pessoa que fez isso acontecer.</p>
-<div class="acts rv" style="--d:800"><button class="again" id="again"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>Ver de novo</button><button class="again ghost" id="share2"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>Compartilhar</button></div>
-<p class="foot">Números de 1º de janeiro a 7 de dezembro de 2026.</p>
-</section>
-
-</div>
-<style>
-.shr{position:absolute;inset:0;z-index:5;display:grid;place-items:center;padding:20px;background:rgba(20,20,20,.55)}
-.shr[hidden]{display:none}
-.shr .box{position:relative;width:min(100%,340px);display:grid;justify-items:center;gap:14px;padding:26px 22px 22px;border-radius:20px;background:var(--wht);color:var(--blk);text-align:center}
-.shr b{font:800 26px/1.05 var(--dsp)}
-.shr .qr{width:200px;height:200px}
-.shr .qr svg{width:100%;height:100%;display:block}
-.shr input{width:100%;font:14px/1.3 var(--txt);padding:10px 12px;border-radius:10px;border:1.5px solid #d6d8de;color:var(--blk);background:#f6f7f9}
-.shr .again{justify-self:stretch;justify-content:center}
-.shr .x{position:absolute;top:6px;right:6px;width:44px;height:44px;border:0;border-radius:50%;background:none;color:var(--blk);cursor:pointer;display:grid;place-items:center}
-.shr .x:focus-visible,.shr input:focus-visible{outline:3px solid var(--ult);outline-offset:2px}
-.shr p{margin:0;font-size:13px;min-height:1.3em}
-</style>
-<div class="shr" id="shr" hidden role="dialog" aria-modal="true" aria-labelledby="shrT"><div class="box"><button class="x" id="shrX" aria-label="Fechar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><b id="shrT">Compartilhe a retrospectiva</b><div class="qr" id="qr" role="img" aria-label="QR code com o link da retrospectiva"></div><input id="shrL" readonly aria-label="Link da retrospectiva"><button class="again" id="cp">Copiar link</button><p id="cpMsg" aria-live="polite"></p></div></div>
-</div>
-<button class="side" id="next" aria-label="Próximo card"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
-</div>
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
-<script>
-{
-const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-try{
-const ph=$('#ph'),tr=$('#tr'),cards=$$('#tr .cd'),bars=$('#bars'),pb=$('#pb');
-const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const fmt=n=>n.toLocaleString('pt-BR');
-const rep=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
-const unit=(i,c='',x='')=>`<i class="un ${c}" style="--i:${i}${x}"></i>`;
-
-const M=[22,7,5,6,20,7,5,5,10,31,31,6],ML=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
-const MS=[1,32,60,91,121,152,182,213,244,274,305,335];
-const DG=[[350,''],[233,'b'],[70,'c'],[56,'d']];
-const GD=[21,21,21,22,23,23,23,23,28,28,29,30,33,35,35,35,35,40,40,41,42,42,44,49,54,54,54,54,56,56,58,64,65,68,69,69,70,70,71,71,75,76,76,76,77,79,86,86,91,91,103,105,105,107,110,112,113,114,114,117,120,127,127,141,145,149,153,154,159,163,163,163,170,175,189,210,217,217,224,224,224,231,252,252,268,273,273,282,287,287,287,287,287,287,294,296,296,296,296,296,296,302,322,322,322,322,322,322,322,322,322,329,329,336,336,336];
-
-$('#waf').innerHTML='<div>'+rep(155,i=>unit(i,i<21?'ep':''))+'</div>';
-let k=0;
-$('#mon').innerHTML=M.map((v,m)=>`<div class="col ${m==9||m==10?'pk':m==8?'hi':''}"><span class="mv">${v}</span><div class="ms">${rep(v,()=>unit(k++))}</div><span class="ml" data-l="${ML[m]}">${ML[m]}</span></div>`).join('')+'<div class="brk">set a nov: 46%</div>';
-let q=0;
-$('#dg').innerHTML='<div>'+DG.map(([n,c])=>rep(n,()=>unit(q++,c))).join('')+'</div>';
-$('#ug').innerHTML='<div>'+rep(126,i=>unit(i))+'</div>';
-$('#pc').innerHTML='<div>'+rep(650,i=>unit(i))+'</div>';
-
-const draw={
-  waf(el,W,H){el.style.setProperty('--s',Math.max(4,Math.floor((Math.min(W,H)-33)/12))+'px')},
-  mon(el,W,H){
-    const col=el.querySelector('.col'),a=col.querySelector('.mv').offsetHeight,b=col.querySelector('.ml').offsetHeight;
-    el.style.setProperty('--uh',Math.max(2,(col.clientHeight-a-b-8-60)/31).toFixed(2)+'px');
-    const sm=W/12<30;el.querySelectorAll('.ml').forEach(e=>e.textContent=sm?e.dataset.l[0]:e.dataset.l);
-  },
-  grid(el,W,H){
-    const n=+el.dataset.k;let bs=0,bc=10;
-    for(let c=4;c<=70;c++){const s=Math.min(W/c,H/Math.ceil(n/c));if(s>bs){bs=s;bc=c}}
-    el.style.setProperty('--c',bc);el.style.setProperty('--s',Math.floor(bs)+'px');
-  },
-  bc(el,W,H){
-    const m=new Map();GD.forEach(d=>m.set(d,(m.get(d)||0)+1));
-    const s=H/Math.max(...m.values());let i=0,out='';
-    for(const [d,c] of m)for(let j=0;j<c;j++)out+=unit(i++,'',`;left:${((d-1)/365*100).toFixed(2)}%;bottom:${(j*s).toFixed(1)}px;height:${Math.max(2,s-1.5).toFixed(1)}px`);
-    el.innerHTML=out+MS.map((d,i)=>`<span class="mm" style="left:${((d+14)/365*100).toFixed(2)}%">${ML[i][0].toUpperCase()}</span>`).join('');
+<!-- EDIÇÕES: a mais nova primeiro. Todo dia com novidade entra um bloco novo no começo da lista. -->
+<script type="application/json" id="edicoes">
+[
+  {
+    "data": "2026-12-10",
+    "resumo": "Duas melhorias para quem faz cotação e adesão.",
+    "itens": [
+      {
+        "id": "54",
+        "area": "adesao",
+        "tipo": "Melhoria",
+        "titulo": "Envie frente e verso do documento na adesão",
+        "texto": "A adesão agora aceita mais de um arquivo. Dá para anexar a frente e o verso do documento de identificação.",
+        "antes": "Só dava para anexar um arquivo.",
+        "depois": "Você anexa quantos precisar, um por vez.",
+        "onde": "Adesão, no envio de documentos"
+      },
+      {
+        "id": "6",
+        "area": "cotacao",
+        "tipo": "Melhoria",
+        "titulo": "Veja o que já vem em cada plano",
+        "texto": "Na escolha do plano, a tela agora mostra os benefícios e serviços inclusos em cada um.",
+        "antes": "A tela mostrava só os adicionais.",
+        "depois": "A tela mostra os inclusos e os adicionais.",
+        "onde": "Cotação, na escolha do plano e na tela de produtos"
+      }
+    ]
   }
-};
-const fit=new ResizeObserver(es=>{for(const e of es){const n=e.target,W=n.clientWidth,H=n.clientHeight;if(W&&H)draw[n.dataset.fit](n,W,H)}});
-$$('[data-fit]').forEach(n=>fit.observe(n));
-
-bars.innerHTML=rep(cards.length,()=>'<span><b></b></span>');
-const fills=[...bars.querySelectorAll('b')];
-const ICON={pause:'<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4.5" width="4" height="15" rx="1.2"/><rect x="14" y="4.5" width="4" height="15" rx="1.2"/></svg>',play:'<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.8v14.4a1 1 0 0 0 1.5.86l11.6-7.2a1 1 0 0 0 0-1.72L8.5 3.94A1 1 0 0 0 7 4.8z"/></svg>'};
-let cur=-1,playing=!rm,held=false,adv=false,el=0,t0=performance.now(),deb=0,fb=0,ht=0,long=false;
-
-function count(c){
-  c.querySelectorAll('[data-n]').forEach(e=>{
-    const n=+e.dataset.n,sf=e.dataset.s||'';
-    if(rm||n<10){e.textContent=fmt(n)+sf;return}
-    const s=performance.now(),d=1400;
-    const st=t=>{const p=Math.min(1,(t-s)/d);e.textContent=fmt(Math.round(n*(1-Math.pow(1-p,3))))+sf;if(p<1&&c.classList.contains('on'))requestAnimationFrame(st);else e.textContent=fmt(n)+sf};
-    e.textContent='0'+sf;requestAnimationFrame(st);
-  });
-}
-function setActive(i){
-  if(i===cur||i<0||i>=cards.length)return;
-  cur=i;adv=false;el=0;
-  cards.forEach((c,j)=>{c.classList.toggle('on',j===i);c.inert=j!==i});
-  fills.forEach((f,j)=>f.style.setProperty('--p',j<i?1:0));
-  const c=cards[i];
-  ph.dataset.tone=c.dataset.tone;
-  document.body.style.setProperty('--cc',getComputedStyle(c).backgroundColor);
-  count(c);
-  if(window.SND)SND.card(i,cards.length,c.querySelector('[data-n]'));
-}
-const sync=()=>setActive(Math.round(tr.scrollLeft/tr.clientWidth));
-function go(i,smooth=true){
-  i=Math.max(0,Math.min(cards.length-1,i));
-  if(i===cur)return;
-  const sm=smooth&&!rm;
-  tr.scrollTo({left:i*tr.clientWidth,behavior:sm?'smooth':'auto'});
-  clearTimeout(fb);fb=setTimeout(()=>{if(cur!==i){tr.scrollLeft=i*tr.clientWidth;setActive(i)}},sm?1100:60);
-}
-function setPlay(v){playing=v;pb.innerHTML=v?ICON.pause:ICON.play;pb.setAttribute('aria-label',v?'Pausar':'Continuar')}
-function tick(t){
-  requestAnimationFrame(tick);
-  const dt=Math.min(t-t0,100);t0=t;
-  const c=cards[cur];if(!c)return;
-  const d=+c.dataset.t*1000;
-  if(!d){fills[cur].style.setProperty('--p',1);return}
-  if(playing&&!held&&!adv)el+=dt;
-  const p=Math.min(1,el/d);fills[cur].style.setProperty('--p',p);
-  if(p>=1&&!adv){adv=true;go(cur+1)}
-}
-
-tr.addEventListener('scroll',()=>{clearTimeout(deb);deb=setTimeout(sync,90)},{passive:true});
-tr.addEventListener('pointerdown',e=>{if(e.target.closest('button,a'))return;long=false;clearTimeout(ht);ht=setTimeout(()=>{held=true;long=true},220)});
-['pointerup','pointercancel','pointerleave'].forEach(v=>tr.addEventListener(v,()=>{clearTimeout(ht);held=false}));
-tr.addEventListener('click',e=>{if(e.target.closest('button,a'))return;if(long){long=false;return}const r=tr.getBoundingClientRect();go(e.clientX-r.left<r.width*.3?cur-1:cur+1)});
-$('#prev').addEventListener('click',()=>go(cur-1));
-$('#hprev').addEventListener('click',()=>go(cur-1));
-$('#next').addEventListener('click',()=>go(cur+1));
-$('#hnext').addEventListener('click',()=>go(cur+1));
-pb.addEventListener('click',()=>setPlay(!playing));
-$('#again').addEventListener('click',()=>{go(0,false);setPlay(true)});
-const LINK='https://conta-padrao-primetech.github.io/retrospectiva-primetech2026/';
-const shr=$('#shr'),qrBox=$('#qr'),inp=$('#shrL'),msg=$('#cpMsg');let wasPlaying=false;
-inp.value=LINK;
-function openShare(){
-  wasPlaying=playing;setPlay(false);shr.hidden=false;msg.textContent='';
-  if(!qrBox.firstChild){try{const q=qrcode(0,'M');q.addData(LINK);q.make();qrBox.innerHTML=q.createSvgTag({cellSize:4,margin:2,scalable:true})}catch(e){qrBox.hidden=true}}
-  $('#cp').focus();
-}
-function closeShare(){shr.hidden=true;setPlay(wasPlaying)}
-$('#share').addEventListener('click',openShare);
-$('#share2').addEventListener('click',openShare);
-$('#shrX').addEventListener('click',closeShare);
-shr.addEventListener('click',e=>{if(e.target===shr)closeShare()});
-$('#cp').addEventListener('click',async()=>{
-  try{await navigator.clipboard.writeText(LINK);msg.textContent='Link copiado.'}
-  catch(e){inp.focus();inp.select();msg.textContent='Selecionei o link: é só copiar com Ctrl+C.'}
-});
-
-addEventListener('keydown',e=>{
-  if(!shr.hidden){if(e.key==='Escape')closeShare();return}
-  if(e.altKey||e.ctrlKey||e.metaKey)return;
-  const key=e.key;
-  if(key==='ArrowRight'||key==='PageDown'){e.preventDefault();go(cur+1)}
-  else if(key==='ArrowLeft'||key==='PageUp'){e.preventDefault();go(cur-1)}
-  else if(key==='Home'){e.preventDefault();go(0)}
-  else if(key==='End'){e.preventDefault();go(cards.length-1)}
-  else if((key===' '||key==='k')&&!e.target.closest('button')){e.preventDefault();setPlay(!playing)}
-});
-const keep=new ResizeObserver(()=>{if(cur>=0)tr.scrollLeft=cur*tr.clientWidth});
-keep.observe(tr);
-
-setPlay(playing);
-requestAnimationFrame(()=>requestAnimationFrame(()=>{setActive(0);requestAnimationFrame(tick)}));
-}catch(err){document.documentElement.classList.remove('js');console.error(err)}
-}
+]
 </script>
 
+<!-- CONTROLE: itens que já estavam concluídos na última leitura da planilha. Não aparece na página. -->
+<script type="application/json" id="controle">
+{"fonte": "azure", "ultima_leitura": "2026-12-17T09:07-03:00", "concluidos": ["az30067", "az30073", "az30074", "az30075", "az30076", "az30077", "az30078", "az30110", "az30111", "az30112", "az30113", "az30114", "az30115", "az30116", "az30117", "az30118", "az30119", "az30120", "az30121", "az30122", "az30123", "az30124", "az30125", "az30126", "az30127", "az30128", "az30129", "az30130", "az30131", "az30132", "az30133", "az30134", "az30135", "az30136", "az30137", "az30138", "az30139", "az30140", "az30141", "az30142", "az30143", "az30144", "az30145", "az30146", "az30147", "az30148", "az30149", "az30150", "az30151", "az30152", "az30153", "az30154", "az30155", "az30156", "az30157", "az30158", "az30159", "az30160", "az30161", "az30162", "az30163", "az30164", "az30165", "az30166"]}
+</script>
+
+<!-- Gerador de QR code: qrcode-generator 1.4.4, de Kazuhiko Arase, licença MIT. Não precisa mexer. -->
+<script>var qrcode=(function(){var P=function(x,w){var g=236,l=17,n=x,s=O[w],t=null,r=0,h=null,i=[],v={},_=function(a,f){r=n*4+17,t=(function(e){for(var u=new Array(e),o=0;o<e;o+=1){u[o]=new Array(e);for(var d=0;d<e;d+=1)u[o][d]=null}return u})(r),B(0,0),B(r-7,0),B(0,r-7),E(),T(),m(a,f),n>=7&&N(a),h==null&&(h=nr(n,s,i)),U(h,f)},B=function(a,f){for(var e=-1;e<=7;e+=1)if(!(a+e<=-1||r<=a+e))for(var u=-1;u<=7;u+=1)f+u<=-1||r<=f+u||(0<=e&&e<=6&&(u==0||u==6)||0<=u&&u<=6&&(e==0||e==6)||2<=e&&e<=4&&2<=u&&u<=4?t[a+e][f+u]=!0:t[a+e][f+u]=!1)},y=function(){for(var a=0,f=0,e=0;e<8;e+=1){_(!0,e);var u=k.getLostPoint(v);(e==0||a>u)&&(a=u,f=e)}return f},T=function(){for(var a=8;a<r-8;a+=1)t[a][6]==null&&(t[a][6]=a%2==0);for(var f=8;f<r-8;f+=1)t[6][f]==null&&(t[6][f]=f%2==0)},E=function(){for(var a=k.getPatternPosition(n),f=0;f<a.length;f+=1)for(var e=0;e<a.length;e+=1){var u=a[f],o=a[e];if(t[u][o]==null)for(var d=-2;d<=2;d+=1)for(var c=-2;c<=2;c+=1)d==-2||d==2||c==-2||c==2||d==0&&c==0?t[u+d][o+c]=!0:t[u+d][o+c]=!1}},N=function(a){for(var f=k.getBCHTypeNumber(n),e=0;e<18;e+=1){var u=!a&&(f>>e&1)==1;t[Math.floor(e/3)][e%3+r-8-3]=u}for(var e=0;e<18;e+=1){var u=!a&&(f>>e&1)==1;t[e%3+r-8-3][Math.floor(e/3)]=u}},m=function(a,f){for(var e=s<<3|f,u=k.getBCHTypeInfo(e),o=0;o<15;o+=1){var d=!a&&(u>>o&1)==1;o<6?t[o][8]=d:o<8?t[o+1][8]=d:t[r-15+o][8]=d}for(var o=0;o<15;o+=1){var d=!a&&(u>>o&1)==1;o<8?t[8][r-o-1]=d:o<9?t[8][15-o-1+1]=d:t[8][15-o-1]=d}t[r-8][8]=!a},U=function(a,f){for(var e=-1,u=r-1,o=7,d=0,c=k.getMaskFunction(f),p=r-1;p>0;p-=2)for(p==6&&(p-=1);;){for(var b=0;b<2;b+=1)if(t[u][p-b]==null){var C=!1;d<a.length&&(C=(a[d]>>>o&1)==1);var A=c(u,p-b);A&&(C=!C),t[u][p-b]=C,o-=1,o==-1&&(d+=1,o=7)}if(u+=e,u<0||r<=u){u-=e,e=-e;break}}},H=function(a,f){for(var e=0,u=0,o=0,d=new Array(f.length),c=new Array(f.length),p=0;p<f.length;p+=1){var b=f[p].dataCount,C=f[p].totalCount-b;u=Math.max(u,b),o=Math.max(o,C),d[p]=new Array(b);for(var A=0;A<d[p].length;A+=1)d[p][A]=255&a.getBuffer()[A+e];e+=b;var R=k.getErrorCorrectPolynomial(C),I=K(d[p],R.getLength()-1),S=I.mod(R);c[p]=new Array(R.getLength()-1);for(var A=0;A<c[p].length;A+=1){var X=A+S.getLength()-c[p].length;c[p][A]=X>=0?S.getAt(X):0}}for(var Z=0,A=0;A<f.length;A+=1)Z+=f[A].totalCount;for(var J=new Array(Z),Q=0,A=0;A<u;A+=1)for(var p=0;p<f.length;p+=1)A<d[p].length&&(J[Q]=d[p][A],Q+=1);for(var A=0;A<o;A+=1)for(var p=0;p<f.length;p+=1)A<c[p].length&&(J[Q]=c[p][A],Q+=1);return J},nr=function(a,f,e){for(var u=Y.getRSBlocks(a,f),o=G(),d=0;d<e.length;d+=1){var c=e[d];o.put(c.getMode(),4),o.put(c.getLength(),k.getLengthInBits(c.getMode(),a)),c.write(o)}for(var p=0,d=0;d<u.length;d+=1)p+=u[d].dataCount;if(o.getLengthInBits()>p*8)throw"code length overflow. ("+o.getLengthInBits()+">"+p*8+")";for(o.getLengthInBits()+4<=p*8&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=p*8||(o.put(g,8),o.getLengthInBits()>=p*8));)o.put(l,8);return H(o,u)};v.addData=function(a,f){f=f||"Byte";var e=null;switch(f){case"Numeric":e=$(a);break;case"Alphanumeric":e=W(a);break;case"Byte":e=V(a);break;case"Kanji":e=q(a);break;default:throw"mode:"+f}i.push(e),h=null},v.isDark=function(a,f){if(a<0||r<=a||f<0||r<=f)throw a+","+f;return t[a][f]},v.getModuleCount=function(){return r},v.make=function(){if(n<1){for(var a=1;a<40;a++){for(var f=Y.getRSBlocks(a,s),e=G(),u=0;u<i.length;u++){var o=i[u];e.put(o.getMode(),4),e.put(o.getLength(),k.getLengthInBits(o.getMode(),a)),o.write(e)}for(var d=0,u=0;u<f.length;u++)d+=f[u].dataCount;if(e.getLengthInBits()<=d*8)break}n=a}_(!1,y())},v.createTableTag=function(a,f){a=a||2,f=typeof f>"u"?a*4:f;var e="";e+='<table style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: "+f+"px;",e+='">',e+="<tbody>";for(var u=0;u<v.getModuleCount();u+=1){e+="<tr>";for(var o=0;o<v.getModuleCount();o+=1)e+='<td style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: 0px;",e+=" width: "+a+"px;",e+=" height: "+a+"px;",e+=" background-color: ",e+=v.isDark(u,o)?"#000000":"#ffffff",e+=";",e+='"/>';e+="</tr>"}return e+="</tbody>",e+="</table>",e},v.createSvgTag=function(a,f,e,u){var o={};typeof arguments[0]=="object"&&(o=arguments[0],a=o.cellSize,f=o.margin,e=o.alt,u=o.title),a=a||2,f=typeof f>"u"?a*4:f,e=typeof e=="string"?{text:e}:e||{},e.text=e.text||null,e.id=e.text?e.id||"qrcode-description":null,u=typeof u=="string"?{text:u}:u||{},u.text=u.text||null,u.id=u.text?u.id||"qrcode-title":null;var d=v.getModuleCount()*a+f*2,c,p,b,C,A="",R;for(R="l"+a+",0 0,"+a+" -"+a+",0 0,-"+a+"z ",A+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',A+=o.scalable?"":' width="'+d+'px" height="'+d+'px"',A+=' viewBox="0 0 '+d+" "+d+'" ',A+=' preserveAspectRatio="xMinYMin meet"',A+=u.text||e.text?' role="img" aria-labelledby="'+F([u.id,e.id].join(" ").trim())+'"':"",A+=">",A+=u.text?'<title id="'+F(u.id)+'">'+F(u.text)+"</title>":"",A+=e.text?'<description id="'+F(e.id)+'">'+F(e.text)+"</description>":"",A+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',A+='<path d="',b=0;b<v.getModuleCount();b+=1)for(C=b*a+f,c=0;c<v.getModuleCount();c+=1)v.isDark(b,c)&&(p=c*a+f,A+="M"+p+","+C+R);return A+='" stroke="transparent" fill="black"/>',A+="</svg>",A},v.createDataURL=function(a,f){a=a||2,f=typeof f>"u"?a*4:f;var e=v.getModuleCount()*a+f*2,u=f,o=e-f;return er(e,e,function(d,c){if(u<=d&&d<o&&u<=c&&c<o){var p=Math.floor((d-u)/a),b=Math.floor((c-u)/a);return v.isDark(b,p)?0:1}else return 1})},v.createImgTag=function(a,f,e){a=a||2,f=typeof f>"u"?a*4:f;var u=v.getModuleCount()*a+f*2,o="";return o+="<img",o+=' src="',o+=v.createDataURL(a,f),o+='"',o+=' width="',o+=u,o+='"',o+=' height="',o+=u,o+='"',e&&(o+=' alt="',o+=F(e),o+='"'),o+="/>",o};var F=function(a){for(var f="",e=0;e<a.length;e+=1){var u=a.charAt(e);switch(u){case"<":f+="&lt;";break;case">":f+="&gt;";break;case"&":f+="&amp;";break;case'"':f+="&quot;";break;default:f+=u;break}}return f},ar=function(a){var f=1;a=typeof a>"u"?f*2:a;var e=v.getModuleCount()*f+a*2,u=a,o=e-a,d,c,p,b,C,A={"██":"█","█ ":"▀"," █":"▄","  ":" "},R={"██":"▀","█ ":"▀"," █":" ","  ":" "},I="";for(d=0;d<e;d+=2){for(p=Math.floor((d-u)/f),b=Math.floor((d+1-u)/f),c=0;c<e;c+=1)C="█",u<=c&&c<o&&u<=d&&d<o&&v.isDark(p,Math.floor((c-u)/f))&&(C=" "),u<=c&&c<o&&u<=d+1&&d+1<o&&v.isDark(b,Math.floor((c-u)/f))?C+=" ":C+="█",I+=a<1&&d+1>=o?R[C]:A[C];I+=`
+`}return e%2&&a>0?I.substring(0,I.length-e-1)+Array(e+1).join("▀"):I.substring(0,I.length-1)};return v.createASCII=function(a,f){if(a=a||1,a<2)return ar(f);a-=1,f=typeof f>"u"?a*2:f;var e=v.getModuleCount()*a+f*2,u=f,o=e-f,d,c,p,b,C=Array(a+1).join("██"),A=Array(a+1).join("  "),R="",I="";for(d=0;d<e;d+=1){for(p=Math.floor((d-u)/a),I="",c=0;c<e;c+=1)b=1,u<=c&&c<o&&u<=d&&d<o&&v.isDark(p,Math.floor((c-u)/a))&&(b=0),I+=b?C:A;for(p=0;p<a;p+=1)R+=I+`
+`}return R.substring(0,R.length-1)},v.renderTo2dContext=function(a,f){f=f||2;for(var e=v.getModuleCount(),u=0;u<e;u++)for(var o=0;o<e;o++)a.fillStyle=v.isDark(u,o)?"black":"white",a.fillRect(u*f,o*f,f,f)},v};P.stringToBytesFuncs={default:function(x){for(var w=[],g=0;g<x.length;g+=1){var l=x.charCodeAt(g);w.push(l&255)}return w}},P.stringToBytes=P.stringToBytesFuncs.default,P.createStringToBytes=function(x,w){var g=(function(){for(var n=rr(x),s=function(){var T=n.read();if(T==-1)throw"eof";return T},t=0,r={};;){var h=n.read();if(h==-1)break;var i=s(),v=s(),_=s(),B=String.fromCharCode(h<<8|i),y=v<<8|_;r[B]=y,t+=1}if(t!=w)throw t+" != "+w;return r})(),l=63;return function(n){for(var s=[],t=0;t<n.length;t+=1){var r=n.charCodeAt(t);if(r<128)s.push(r);else{var h=g[n.charAt(t)];typeof h=="number"?(h&255)==h?s.push(h):(s.push(h>>>8),s.push(h&255)):s.push(l)}}return s}};var D={MODE_NUMBER:1,MODE_ALPHA_NUM:2,MODE_8BIT_BYTE:4,MODE_KANJI:8},O={L:1,M:0,Q:3,H:2},L={PATTERN000:0,PATTERN001:1,PATTERN010:2,PATTERN011:3,PATTERN100:4,PATTERN101:5,PATTERN110:6,PATTERN111:7},k=(function(){var x=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],w=1335,g=7973,l=21522,n={},s=function(t){for(var r=0;t!=0;)r+=1,t>>>=1;return r};return n.getBCHTypeInfo=function(t){for(var r=t<<10;s(r)-s(w)>=0;)r^=w<<s(r)-s(w);return(t<<10|r)^l},n.getBCHTypeNumber=function(t){for(var r=t<<12;s(r)-s(g)>=0;)r^=g<<s(r)-s(g);return t<<12|r},n.getPatternPosition=function(t){return x[t-1]},n.getMaskFunction=function(t){switch(t){case L.PATTERN000:return function(r,h){return(r+h)%2==0};case L.PATTERN001:return function(r,h){return r%2==0};case L.PATTERN010:return function(r,h){return h%3==0};case L.PATTERN011:return function(r,h){return(r+h)%3==0};case L.PATTERN100:return function(r,h){return(Math.floor(r/2)+Math.floor(h/3))%2==0};case L.PATTERN101:return function(r,h){return r*h%2+r*h%3==0};case L.PATTERN110:return function(r,h){return(r*h%2+r*h%3)%2==0};case L.PATTERN111:return function(r,h){return(r*h%3+(r+h)%2)%2==0};default:throw"bad maskPattern:"+t}},n.getErrorCorrectPolynomial=function(t){for(var r=K([1],0),h=0;h<t;h+=1)r=r.multiply(K([1,M.gexp(h)],0));return r},n.getLengthInBits=function(t,r){if(1<=r&&r<10)switch(t){case D.MODE_NUMBER:return 10;case D.MODE_ALPHA_NUM:return 9;case D.MODE_8BIT_BYTE:return 8;case D.MODE_KANJI:return 8;default:throw"mode:"+t}else if(r<27)switch(t){case D.MODE_NUMBER:return 12;case D.MODE_ALPHA_NUM:return 11;case D.MODE_8BIT_BYTE:return 16;case D.MODE_KANJI:return 10;default:throw"mode:"+t}else if(r<41)switch(t){case D.MODE_NUMBER:return 14;case D.MODE_ALPHA_NUM:return 13;case D.MODE_8BIT_BYTE:return 16;case D.MODE_KANJI:return 12;default:throw"mode:"+t}else throw"type:"+r},n.getLostPoint=function(t){for(var r=t.getModuleCount(),h=0,i=0;i<r;i+=1)for(var v=0;v<r;v+=1){for(var _=0,B=t.isDark(i,v),y=-1;y<=1;y+=1)if(!(i+y<0||r<=i+y))for(var T=-1;T<=1;T+=1)v+T<0||r<=v+T||y==0&&T==0||B==t.isDark(i+y,v+T)&&(_+=1);_>5&&(h+=3+_-5)}for(var i=0;i<r-1;i+=1)for(var v=0;v<r-1;v+=1){var E=0;t.isDark(i,v)&&(E+=1),t.isDark(i+1,v)&&(E+=1),t.isDark(i,v+1)&&(E+=1),t.isDark(i+1,v+1)&&(E+=1),(E==0||E==4)&&(h+=3)}for(var i=0;i<r;i+=1)for(var v=0;v<r-6;v+=1)t.isDark(i,v)&&!t.isDark(i,v+1)&&t.isDark(i,v+2)&&t.isDark(i,v+3)&&t.isDark(i,v+4)&&!t.isDark(i,v+5)&&t.isDark(i,v+6)&&(h+=40);for(var v=0;v<r;v+=1)for(var i=0;i<r-6;i+=1)t.isDark(i,v)&&!t.isDark(i+1,v)&&t.isDark(i+2,v)&&t.isDark(i+3,v)&&t.isDark(i+4,v)&&!t.isDark(i+5,v)&&t.isDark(i+6,v)&&(h+=40);for(var N=0,v=0;v<r;v+=1)for(var i=0;i<r;i+=1)t.isDark(i,v)&&(N+=1);var m=Math.abs(100*N/r/r-50)/5;return h+=m*10,h},n})(),M=(function(){for(var x=new Array(256),w=new Array(256),g=0;g<8;g+=1)x[g]=1<<g;for(var g=8;g<256;g+=1)x[g]=x[g-4]^x[g-5]^x[g-6]^x[g-8];for(var g=0;g<255;g+=1)w[x[g]]=g;var l={};return l.glog=function(n){if(n<1)throw"glog("+n+")";return w[n]},l.gexp=function(n){for(;n<0;)n+=255;for(;n>=256;)n-=255;return x[n]},l})();function K(x,w){if(typeof x.length>"u")throw x.length+"/"+w;var g=(function(){for(var n=0;n<x.length&&x[n]==0;)n+=1;for(var s=new Array(x.length-n+w),t=0;t<x.length-n;t+=1)s[t]=x[t+n];return s})(),l={};return l.getAt=function(n){return g[n]},l.getLength=function(){return g.length},l.multiply=function(n){for(var s=new Array(l.getLength()+n.getLength()-1),t=0;t<l.getLength();t+=1)for(var r=0;r<n.getLength();r+=1)s[t+r]^=M.gexp(M.glog(l.getAt(t))+M.glog(n.getAt(r)));return K(s,0)},l.mod=function(n){if(l.getLength()-n.getLength()<0)return l;for(var s=M.glog(l.getAt(0))-M.glog(n.getAt(0)),t=new Array(l.getLength()),r=0;r<l.getLength();r+=1)t[r]=l.getAt(r);for(var r=0;r<n.getLength();r+=1)t[r]^=M.gexp(M.glog(n.getAt(r))+s);return K(t,0).mod(n)},l}var Y=(function(){var x=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],w=function(n,s){var t={};return t.totalCount=n,t.dataCount=s,t},g={},l=function(n,s){switch(s){case O.L:return x[(n-1)*4+0];case O.M:return x[(n-1)*4+1];case O.Q:return x[(n-1)*4+2];case O.H:return x[(n-1)*4+3];default:return}};return g.getRSBlocks=function(n,s){var t=l(n,s);if(typeof t>"u")throw"bad rs block @ typeNumber:"+n+"/errorCorrectionLevel:"+s;for(var r=t.length/3,h=[],i=0;i<r;i+=1)for(var v=t[i*3+0],_=t[i*3+1],B=t[i*3+2],y=0;y<v;y+=1)h.push(w(_,B));return h},g})(),G=function(){var x=[],w=0,g={};return g.getBuffer=function(){return x},g.getAt=function(l){var n=Math.floor(l/8);return(x[n]>>>7-l%8&1)==1},g.put=function(l,n){for(var s=0;s<n;s+=1)g.putBit((l>>>n-s-1&1)==1)},g.getLengthInBits=function(){return w},g.putBit=function(l){var n=Math.floor(w/8);x.length<=n&&x.push(0),l&&(x[n]|=128>>>w%8),w+=1},g},$=function(x){var w=D.MODE_NUMBER,g=x,l={};l.getMode=function(){return w},l.getLength=function(t){return g.length},l.write=function(t){for(var r=g,h=0;h+2<r.length;)t.put(n(r.substring(h,h+3)),10),h+=3;h<r.length&&(r.length-h==1?t.put(n(r.substring(h,h+1)),4):r.length-h==2&&t.put(n(r.substring(h,h+2)),7))};var n=function(t){for(var r=0,h=0;h<t.length;h+=1)r=r*10+s(t.charAt(h));return r},s=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-48;throw"illegal char :"+t};return l},W=function(x){var w=D.MODE_ALPHA_NUM,g=x,l={};l.getMode=function(){return w},l.getLength=function(s){return g.length},l.write=function(s){for(var t=g,r=0;r+1<t.length;)s.put(n(t.charAt(r))*45+n(t.charAt(r+1)),11),r+=2;r<t.length&&s.put(n(t.charAt(r)),6)};var n=function(s){if("0"<=s&&s<="9")return s.charCodeAt(0)-48;if("A"<=s&&s<="Z")return s.charCodeAt(0)-65+10;switch(s){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+s}};return l},V=function(x){var w=D.MODE_8BIT_BYTE,g=x,l=P.stringToBytes(x),n={};return n.getMode=function(){return w},n.getLength=function(s){return l.length},n.write=function(s){for(var t=0;t<l.length;t+=1)s.put(l[t],8)},n},q=function(x){var w=D.MODE_KANJI,g=x,l=P.stringToBytesFuncs.SJIS;if(!l)throw"sjis not supported.";(function(t,r){var h=l(t);if(h.length!=2||(h[0]<<8|h[1])!=r)throw"sjis not supported."})("友",38726);var n=l(x),s={};return s.getMode=function(){return w},s.getLength=function(t){return~~(n.length/2)},s.write=function(t){for(var r=n,h=0;h+1<r.length;){var i=(255&r[h])<<8|255&r[h+1];if(33088<=i&&i<=40956)i-=33088;else if(57408<=i&&i<=60351)i-=49472;else throw"illegal char at "+(h+1)+"/"+i;i=(i>>>8&255)*192+(i&255),t.put(i,13),h+=2}if(h<r.length)throw"illegal char at "+(h+1)},s},j=function(){var x=[],w={};return w.writeByte=function(g){x.push(g&255)},w.writeShort=function(g){w.writeByte(g),w.writeByte(g>>>8)},w.writeBytes=function(g,l,n){l=l||0,n=n||g.length;for(var s=0;s<n;s+=1)w.writeByte(g[s+l])},w.writeString=function(g){for(var l=0;l<g.length;l+=1)w.writeByte(g.charCodeAt(l))},w.toByteArray=function(){return x},w.toString=function(){var g="";g+="[";for(var l=0;l<x.length;l+=1)l>0&&(g+=","),g+=x[l];return g+="]",g},w},z=function(){var x=0,w=0,g=0,l="",n={},s=function(r){l+=String.fromCharCode(t(r&63))},t=function(r){if(!(r<0)){if(r<26)return 65+r;if(r<52)return 97+(r-26);if(r<62)return 48+(r-52);if(r==62)return 43;if(r==63)return 47}throw"n:"+r};return n.writeByte=function(r){for(x=x<<8|r&255,w+=8,g+=1;w>=6;)s(x>>>w-6),w-=6},n.flush=function(){if(w>0&&(s(x<<6-w),x=0,w=0),g%3!=0)for(var r=3-g%3,h=0;h<r;h+=1)l+="="},n.toString=function(){return l},n},rr=function(x){var w=x,g=0,l=0,n=0,s={};s.read=function(){for(;n<8;){if(g>=w.length){if(n==0)return-1;throw"unexpected end of file./"+n}var r=w.charAt(g);if(g+=1,r=="=")return n=0,-1;if(r.match(/^\s$/))continue;l=l<<6|t(r.charCodeAt(0)),n+=6}var h=l>>>n-8&255;return n-=8,h};var t=function(r){if(65<=r&&r<=90)return r-65;if(97<=r&&r<=122)return r-97+26;if(48<=r&&r<=57)return r-48+52;if(r==43)return 62;if(r==47)return 63;throw"c:"+r};return s},tr=function(x,w){var g=x,l=w,n=new Array(x*w),s={};s.setPixel=function(i,v,_){n[v*g+i]=_},s.write=function(i){i.writeString("GIF87a"),i.writeShort(g),i.writeShort(l),i.writeByte(128),i.writeByte(0),i.writeByte(0),i.writeByte(0),i.writeByte(0),i.writeByte(0),i.writeByte(255),i.writeByte(255),i.writeByte(255),i.writeString(","),i.writeShort(0),i.writeShort(0),i.writeShort(g),i.writeShort(l),i.writeByte(0);var v=2,_=r(v);i.writeByte(v);for(var B=0;_.length-B>255;)i.writeByte(255),i.writeBytes(_,B,255),B+=255;i.writeByte(_.length-B),i.writeBytes(_,B,_.length-B),i.writeByte(0),i.writeString(";")};var t=function(i){var v=i,_=0,B=0,y={};return y.write=function(T,E){if(T>>>E)throw"length over";for(;_+E>=8;)v.writeByte(255&(T<<_|B)),E-=8-_,T>>>=8-_,B=0,_=0;B=T<<_|B,_=_+E},y.flush=function(){_>0&&v.writeByte(B)},y},r=function(i){for(var v=1<<i,_=(1<<i)+1,B=i+1,y=h(),T=0;T<v;T+=1)y.add(String.fromCharCode(T));y.add(String.fromCharCode(v)),y.add(String.fromCharCode(_));var E=j(),N=t(E);N.write(v,B);var m=0,U=String.fromCharCode(n[m]);for(m+=1;m<n.length;){var H=String.fromCharCode(n[m]);m+=1,y.contains(U+H)?U=U+H:(N.write(y.indexOf(U),B),y.size()<4095&&(y.size()==1<<B&&(B+=1),y.add(U+H)),U=H)}return N.write(y.indexOf(U),B),N.write(_,B),N.flush(),E.toByteArray()},h=function(){var i={},v=0,_={};return _.add=function(B){if(_.contains(B))throw"dup key:"+B;i[B]=v,v+=1},_.size=function(){return v},_.indexOf=function(B){return i[B]},_.contains=function(B){return typeof i[B]<"u"},_};return s},er=function(x,w,g){for(var l=tr(x,w),n=0;n<w;n+=1)for(var s=0;s<x;s+=1)l.setPixel(s,n,g(s,n));var t=j();l.write(t);for(var r=z(),h=t.toByteArray(),i=0;i<h.length;i+=1)r.writeByte(h[i]);return r.flush(),"data:image/gif;base64,"+r};return P})();(function(){qrcode.stringToBytesFuncs["UTF-8"]=function(P){function D(O){for(var L=[],k=0;k<O.length;k++){var M=O.charCodeAt(k);M<128?L.push(M):M<2048?L.push(192|M>>6,128|M&63):M<55296||M>=57344?L.push(224|M>>12,128|M>>6&63,128|M&63):(k++,M=65536+((M&1023)<<10|O.charCodeAt(k)&1023),L.push(240|M>>18,128|M>>12&63,128|M>>6&63,128|M&63))}return L}return D(P)}})(),(function(P){typeof define=="function"&&define.amd?define([],P):typeof exports=="object"&&(module.exports=P())})(function(){return qrcode});</script>
+
 <script>
-/* Música e efeitos gerados no navegador (Web Audio), sem arquivos de áudio. Som começa desligado. */
-(()=>{
-const btn=document.getElementById('snd');if(!btn)return;
-const ON='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
-const OFF=btn.innerHTML;
-let ac=null,master,mus,sfx,noise,on=false,timer=null,next=0,step=0;
-const BPM=96,S16=60/BPM/4;
-const hz=m=>440*Math.pow(2,(m-69)/12);
-// I - vi - IV - V em Dó, com sétimas: alegre e leve
-const CH=[[48,55,64,71],[45,52,60,67],[41,48,57,64],[43,50,59,62]];
-const ARP=[0,2,1,3,2,1,3,2];
-function init(){
-  ac=new (window.AudioContext||window.webkitAudioContext)();
-  master=ac.createGain();master.gain.value=.9;master.connect(ac.destination);
-  mus=ac.createGain();mus.gain.value=0;mus.connect(master);
-  sfx=ac.createGain();sfx.gain.value=.5;sfx.connect(master);
-  const b=ac.createBuffer(1,ac.sampleRate,ac.sampleRate),d=b.getChannelData(0);
-  for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;noise=b;
+{
+  // endereço público do site: é ele que vai no QR code e no "Copiar link". Trocar quando o site mudar de lugar
+  const SITE_URL = "https://conta-padrao-primetech.github.io/novidades-salesforce/";
+
+  // nome, cor e cor escura de cada parte do Salesforce
+  const AREAS = {
+    "leads": ["Leads", "#1F6FEB", "#0B3C99"],
+    "cotacao": ["Cotação", "#4F46E5", "#25207F"],
+    "adesao": ["Adesão", "#B45309", "#6B2F04"],
+    "vistoria": ["Vistoria", "#0E7490", "#073F50"],
+    "cobranca": ["Cobrança", "#0B7A5F", "#064A39"],
+    "pos-venda": ["Pós-venda", "#7A3FD0", "#3F1A82"],
+    "gestao": ["Gestão da equipe", "#A21CAF", "#5B0F63"],
+    "portal": ["Portal", "#475569", "#1E2633"]
+  };
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+  const dia = d => d.split("-").reverse().join("/");
+  const area = i => AREAS[i.area] || AREAS.portal;
+  const eds = JSON.parse($("edicoes").textContent).sort((x, y) => x.data < y.data ? 1 : -1);
+  const TEMPO = { abertura: 7, novidade: 14 };   // segundos de cada story
+  let atual = 0, total = 0, t = 0, ultimo = 0, pausado = matchMedia("(prefers-reduced-motion: reduce)").matches, segurando = false;
+
+  const abertura = e => `<section class="slide" aria-label="Abertura"><div class="miolo">
+    <div class="numero">${e.itens.length}</div><p class="conta">${e.itens.length === 1 ? "novidade" : "novidades"} em ${dia(e.data)}</p>
+    <h1>Novidades no Salesforce</h1><p class="resumo">${esc(e.resumo)}</p>
+    <ul class="nesta">${e.itens.slice(0, 4).map(i => `<li><small>${esc(area(i)[0])}</small>${esc(i.titulo)}</li>`).join("")}${e.itens.length > 4 ? `<li>e mais ${e.itens.length - 4}</li>` : ""}</ul>
+    ${e.exemplo ? '<p class="exemplo">Exemplo, com data ilustrativa.</p>' : ""}</div></section>`;
+
+  const novidade = i => `<section class="slide nov" style="--a:${area(i)[1]};--a2:${area(i)[2]}" aria-label="${esc(i.titulo)}"><div class="miolo">
+    <div class="pilulas"><span class="pil clara">${esc(area(i)[0])}</span><span class="pil">${esc(i.tipo)}</span></div>
+    <h2>${esc(i.titulo)}</h2><p class="texto">${esc(i.texto)}</p>
+    ${i.antes && i.depois ? `<div class="ad antes"><span>ANTES</span><p>${esc(i.antes)}</p></div><div class="ad depois"><span>DEPOIS</span><p>${esc(i.depois)}</p></div>` : ""}
+    ${i.onde ? `<p class="onde"><b>Onde fica:</b> ${esc(i.onde)}</p>` : ""}</div></section>`;
+
+  const qr = () => {
+    const q = qrcode(0, "M"); q.addData(SITE_URL); q.make();
+    const n = q.getModuleCount(); let d = "";
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) d += `M${x} ${y}h1v1h-1z`;
+    return `<svg viewBox="-3 -3 ${n + 6} ${n + 6}" shape-rendering="crispEdges"><path d="${d}" fill="#16171C"/></svg>`;
+  };
+  const copiar = async b => {
+    let ok = false;
+    try { await navigator.clipboard.writeText(SITE_URL); ok = true; }
+    catch {
+      const ta = document.createElement("textarea"); ta.value = SITE_URL; ta.style.cssText = "position:fixed;opacity:0";
+      document.body.append(ta); ta.select();
+      try { ok = document.execCommand("copy"); } catch {}
+      ta.remove();
+    }
+    if (ok) { b.textContent = "Link copiado"; setTimeout(() => b.textContent = "Copiar link", 2500); }
+    else b.closest(".miolo").querySelector(".link").hidden = false;   // não deu para copiar: mostra o endereço
+  };
+  const fim = e => `<section class="slide fim" aria-label="Encerramento"><div class="miolo">
+    <div class="marca grande">Prime<span>Tech</span></div><div class="qr" role="img" aria-label="QR code do site">${qr()}</div>
+    <div class="acoes"><button type="button" class="copiar" aria-live="polite">Copiar link</button><button type="button" class="rever">Ver de novo</button></div><p class="link" hidden>${esc(SITE_URL)}</p>
+    ${eds.length < 2 ? "" : `<h2>Outros dias</h2><ul class="dias">${eds.filter(o => o !== e).map(o => `<li><button type="button" data-dia="${esc(o.data)}"><b>${dia(o.data)}</b><span>${o.itens.map(i => esc(i.titulo)).join(" · ")}</span></button></li>`).join("")}</ul>`}</div></section>`;
+
+  const barras = () => $("barras").querySelectorAll("b");
+  const tempo = () => atual === total - 1 ? 0 : atual === 0 ? TEMPO.abertura : TEMPO.novidade;   // o encerramento não tem tempo: fica parado
+  const ir = n => {
+    if (n < 0 || n >= total) return;
+    atual = n; t = 0;
+    $("data").style.visibility = n ? "visible" : "hidden";   // a abertura já mostra a data no texto
+    [...$("slides").children].forEach((s, k) => { s.classList.toggle("on", k === n); s.setAttribute("aria-hidden", k !== n); });
+    barras().forEach((b, k) => b.style.width = k < n || (k === n && n === total - 1) ? "100%" : "0");
+    $("ant").disabled = n === 0; $("prox").disabled = n === total - 1;
+  };
+  const pausar = v => {
+    pausado = v;
+    $("pausa").setAttribute("aria-label", v ? "Continuar" : "Pausar");
+    $("pausa").innerHTML = v ? '<svg viewBox="0 0 24 24" fill="#fff"><path d="M8 5l11 7-11 7z"/></svg>' : '<svg viewBox="0 0 24 24" fill="#fff"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
+  };
+  const abrir = e => {
+    $("data").textContent = dia(e.data);
+    $("slides").innerHTML = abertura(e) + e.itens.map(novidade).join("") + fim(e);
+    total = $("slides").children.length;
+    $("barras").innerHTML = "<i><b></b></i>".repeat(total);
+    ir(0);
+  };
+  const quadro = ts => {
+    const dt = Math.min(.1, (ts - ultimo) / 1000); ultimo = ts;
+    const d = tempo();
+    if (d && !pausado && !segurando && !document.hidden) {
+      t += dt;
+      barras()[atual].style.width = Math.min(100, t / d * 100) + "%";
+      if (t >= d) ir(atual + 1);
+    }
+    requestAnimationFrame(quadro);
+  };
+
+  // toque: esquerda volta, resto avança; arrastar também passa; segurar pausa
+  let x0 = 0, y0 = 0, desde = 0, ativo = false;
+  const area$ = $("slides");
+  area$.addEventListener("pointerdown", ev => {
+    if (ev.target.closest("button") || ev.button) return;
+    ativo = true; x0 = ev.clientX; y0 = ev.clientY; desde = Date.now(); segurando = true;
+  });
+  addEventListener("pointerup", ev => {
+    if (!ativo) return;
+    ativo = segurando = false;
+    const dx = ev.clientX - x0, dy = ev.clientY - y0;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) return ir(atual + (dx < 0 ? 1 : -1));
+    if (Math.abs(dx) > 12 || Math.abs(dy) > 12 || Date.now() - desde > 300) return;
+    const c = area$.getBoundingClientRect();
+    ir(atual + ((ev.clientX - c.left) / c.width < .35 ? -1 : 1));
+  });
+  addEventListener("pointercancel", () => { ativo = segurando = false; });
+  area$.addEventListener("click", ev => {
+    if (ev.target.closest(".rever")) ir(0);
+    const c = ev.target.closest(".copiar");
+    if (c) copiar(c);
+    const b = ev.target.closest("[data-dia]");
+    if (b) abrir(eds.find(e => e.data === b.dataset.dia));
+  });
+  $("ant").onclick = () => ir(atual - 1);
+  $("prox").onclick = () => ir(atual + 1);
+  $("pausa").onclick = () => pausar(!pausado);
+  addEventListener("keydown", ev => {
+    if (ev.key === "ArrowRight") { ev.preventDefault(); ir(atual + 1); }
+    if (ev.key === "ArrowLeft") { ev.preventDefault(); ir(atual - 1); }
+    if (ev.key === " " && !ev.target.closest("button")) { ev.preventDefault(); pausar(!pausado); }
+  });
+
+  if (eds.length) { pausar(pausado); abrir(eds[0]); requestAnimationFrame(ts => { ultimo = ts; quadro(ts); }); }
+  else {
+    $("slides").innerHTML = '<section class="slide on"><div class="miolo"><h1>Novidades no Salesforce</h1><p class="resumo">Ainda não há novidades publicadas.</p></div></section>';
+    $("ant").hidden = $("prox").hidden = $("pausa").hidden = true;
+  }
 }
-function env(g,t,a,peak,rel){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+rel)}
-function tone(dest,type,f,t,a,peak,rel,cut){
-  const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;
-  let n=o;if(cut){const fl=ac.createBiquadFilter();fl.type='lowpass';fl.frequency.value=cut;o.connect(fl);n=fl}
-  n.connect(g);g.connect(dest);env(g,t,a,peak,rel);o.start(t);o.stop(t+a+rel+.05);return o;
-}
-function hit(dest,t,type,f,q,peak,rel){
-  const s=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain();
-  s.buffer=noise;fl.type=type;fl.frequency.value=f;fl.Q.value=q;s.connect(fl);fl.connect(g);g.connect(dest);
-  env(g,t,.002,peak,rel);s.start(t,Math.random()*.5);s.stop(t+rel+.05);
-}
-function kick(t){const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(130,t);o.frequency.exponentialRampToValueAtTime(42,t+.18);o.connect(g);g.connect(mus);env(g,t,.003,.55,.28);o.start(t);o.stop(t+.35)}
-function play16(t){
-  const bar=Math.floor(step/16)%4,s=step%16,ch=CH[bar];
-  if(s===0)ch.forEach((m,k)=>{const o=tone(mus,'triangle',hz(m+12),t,.35,.035,S16*15,1600);o.detune.value=(k%2?6:-6)});
-  if(s===0)tone(mus,'sine',hz(ch[0]-12),t,.02,.22,S16*7);
-  if(s===8)tone(mus,'sine',hz(ch[0]-12),t,.02,.18,S16*6);
-  if(s%2===0)tone(mus,'square',hz(ch[ARP[(s/2)%8]]+24),t,.004,.035,.16,2400);
-  if(s===0||s===8||s===10)kick(t);
-  if(s===4||s===12)hit(mus,t,'bandpass',1800,.8,.18,.12);
-  if(s%4===2)hit(mus,t,'highpass',7000,.5,.06,.04);
-  step++;
-}
-function loop(){while(next<ac.currentTime+.12){play16(next);next+=S16}}
-function start(){
-  if(!ac)init();ac.resume();on=true;
-  next=ac.currentTime+.06;step=0;clearInterval(timer);timer=setInterval(loop,25);
-  mus.gain.cancelScheduledValues(ac.currentTime);mus.gain.setValueAtTime(mus.gain.value,ac.currentTime);mus.gain.linearRampToValueAtTime(.5,ac.currentTime+1.2);
-  btn.innerHTML=ON;btn.setAttribute('aria-pressed','true');btn.setAttribute('aria-label','Desativar som');
-}
-function stop(){
-  on=false;btn.innerHTML=OFF;btn.setAttribute('aria-pressed','false');btn.setAttribute('aria-label','Ativar som');
-  if(!ac)return;const t=ac.currentTime;mus.gain.cancelScheduledValues(t);mus.gain.setValueAtTime(mus.gain.value,t);mus.gain.linearRampToValueAtTime(0,t+.4);
-  setTimeout(()=>{if(!on){clearInterval(timer);ac.suspend()}},450);
-}
-btn.addEventListener('click',e=>{e.stopPropagation();on?stop():start()});
-document.addEventListener('visibilitychange',()=>{if(!ac||!on)return;document.hidden?ac.suspend():(ac.resume(),next=ac.currentTime+.06)});
-function whoosh(t){
-  const s=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain();
-  s.buffer=noise;fl.type='bandpass';fl.Q.value=1.4;fl.frequency.setValueAtTime(500,t);fl.frequency.exponentialRampToValueAtTime(3200,t+.22);
-  s.connect(fl);fl.connect(g);g.connect(sfx);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.35,t+.08);g.gain.exponentialRampToValueAtTime(.0001,t+.3);
-  s.start(t);s.stop(t+.35);
-}
-function pop(t){const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.setValueAtTime(660,t);o.frequency.exponentialRampToValueAtTime(1320,t+.08);o.connect(g);g.connect(sfx);env(g,t,.004,.3,.18);o.start(t);o.stop(t+.25)}
-function chime(t){[72,76,79,84].forEach((m,k)=>tone(sfx,'sine',hz(m),t+k*.11,.005,.22,.9))}
-window.SND={card(i,n,hasNum){
-  if(!on||!ac)return;const t=ac.currentTime+.01;
-  whoosh(t);
-  if(i===n-1)chime(t+.25);else if(hasNum)pop(t+.35);
-}};
-})();
 </script>
 </body>
 </html>
